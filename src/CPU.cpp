@@ -1,3 +1,13 @@
+/**
+ * @file CPU.cpp
+ * @author Samuel Wirth (sewsam.software@gmail.com)
+ * @brief CPU class implementation
+ * @version 0.1
+ * @date 2022-10-05
+ * 
+ * @copyright Copyright (c) 2022
+ * 
+ */
 #include <CPU.hpp>
 
 #include <Opcode.hpp>
@@ -12,6 +22,12 @@
 
 // inline flag calculation
 namespace {
+    /**
+     * @brief Calculate if value is zero
+     * 
+     * @param val Value to check if zero
+     * @return bool: true if zero false if not  
+     */
     inline bool checkZero(uint8_t val)
     {
         if (val == 0)
@@ -22,6 +38,12 @@ namespace {
         return false; 
     }
 
+    /**
+     * @brief Calculate if value is negative
+     * 
+     * @param val Value to check if negative (virtual sign bit) 
+     * @return bool: true if negative false if not 
+     */
     inline bool checkNegative(uint8_t val)
     {
         if (nth_bit(val, 7))
@@ -31,13 +53,63 @@ namespace {
 
         return false;
     }
+
+    /**
+     * @brief Calculate if carry occured
+     * 
+     * @param val Value to check if carry occured on
+     * @return bool: true if carry occured false if not 
+     */
+    inline bool checkCarry(uint16_t val)
+    {
+        return (val & 0xFF00) != 0;
+    }
+
+    // force error if val is cast to uint16_t: need 16-bit value to compute carry
+    template <class T>
+    inline bool checkCarry(T) = delete;
+
+
+    /**
+     * @brief Check if overflow occured in operation between two numbers
+     * 
+     * @param a 1st operand 
+     * @param b 2nd operand
+     * @param r result of operation
+     * @return bool: true if overflow occured false if not
+     */
+    inline bool checkOverflow(uint8_t a, uint8_t b, uint16_t r)
+    {
+        // https://github.com/amaiorano/nes-emu/blob/6e4e446d8eee923de48db6e2a2c800b38dfb333e/src/Cpu.cpp#L53
+        // With r = a + b, overflow occurs if both a and b are negative and r is positive,
+        // or both a and b are positive and r is negative. Looking at sign bits of a, b, r,
+        // overflow occurs when 0 0 1 or 1 1 0, so we can use simple xor logic to figure it out.
+        return (static_cast<uint16_t>(a) ^ r) & (static_cast<uint16_t>(b) ^ r) & 0x0080;
+    }
+
+    // force error if result is cast to uint16_t: need 16-bit result to compute overflow
+    template <class T>
+    inline bool checkOverflow(uint8_t a, uint8_t b, T r) = delete;
+
 }
 
+/**
+ * @brief Read 8-bit value at an address in the emulated CPU's memory array
+ * 
+ * @param addr 16-bit address/index to read memory from
+ * @return uint8_t: 8-bit value at memory address
+ */
 uint8_t CPU::memRead(uint16_t addr)
 {
     return memory[addr];
 }
 
+/**
+ * @brief Read 16-bit value at an address in the emulated CPU's memory array
+ * 
+ * @param addr 16-bit address/index to read memory from
+ * @return uint16_t: 16-bit value starting at memory address
+ */
 uint16_t CPU::memRead16(uint16_t addr)
 {
     // if the 16 bit val at addr is 0x2543
@@ -57,11 +129,23 @@ uint16_t CPU::memRead16(uint16_t addr)
     return (mostSigByte << 8) | leastSigByte;
 }
 
+/**
+ * @brief Write 8-bit value to an address in the emulated CPU's memory array
+ * 
+ * @param addr 16-bit memory address/index to write to
+ * @param data 8-bit value to write to provided address 
+ */
 void CPU::memWrite(uint16_t addr, uint8_t data)
 {
     memory[addr] = data;
 }
 
+/**
+ * @brief Write 16-bit value to an address in the emulated CPU's memory array
+ * 
+ * @param addr 16-bit memory address/index to write to 
+ * @param data 16-bit value to write to provided address 
+ */
 void CPU::memWrite16(uint16_t addr, uint16_t data)
 {
     uint8_t leastSigByte = (data & 0xff);
@@ -70,6 +154,11 @@ void CPU::memWrite16(uint16_t addr, uint16_t data)
     memWrite(addr + 1, mostSigByte);
 }
 
+/**
+ * @brief automatically read value from Accumulator or operand when applicable
+ * 
+ * @return uint8_t 8-bit value
+ */
 uint8_t CPU::genericRead()
 {
     if (currentOpcode.mode == AddressingMode::Accumulator)
@@ -88,6 +177,11 @@ uint16_t CPU::genericRead16()
 
 }
 
+/**
+ * @brief Automatically write 8-bit value to Accumulator or memory at operand address when applicable
+ * 
+ * @param data 8-bit data to write
+ */
 void CPU::genericWrite(uint8_t data)
 {
     if (currentOpcode.mode == AddressingMode::Accumulator)
@@ -100,24 +194,44 @@ void CPU::genericWrite(uint8_t data)
     }
 }
 
+/**
+ * @brief Push 8-bit value onto stack
+ * 
+ * @param val 8-bit value to push onto stack
+ */
 void CPU::sPush8(uint8_t val)
 {
     // use var for stack base? (0x0100)
     memWrite(0x0100 + SP--, val);
 }
 
+/**
+ * @brief Push 16-bit value onto stack
+ * 
+ * @param val 16-bit value to push onto stack
+ */
 void CPU::sPush16(uint16_t val)
 {
     sPush8((val >> 8));
     sPush8((val & 0xff));
 }
 
+/**
+ * @brief Pop 8-bit value from stack
+ * 
+ * @return uint8_t: 8-bit value pulled from stack
+ */
 uint8_t CPU::sPop8()
 {
     ++SP;
     return memRead(0x0100 + SP);
 }
 
+/**
+ * @brief Pop 16-bit value from stack
+ * 
+ * @return uint16_t: 16-bit value pulled from stack
+ */
 uint16_t CPU::sPop16()
 {
     uint8_t leastSigByte = sPop8();
@@ -125,6 +239,12 @@ uint16_t CPU::sPop16()
     return (mostSigByte << 8) | leastSigByte;
 }
 
+/**
+ * @brief Get address of instruction operand in the emulated CPU's memory
+ * 
+ * @param mode Addressing mode of current instruction
+ * @return uint16_t: 16-bit address of operand in memory
+ */
 uint16_t CPU::getOperandAddr(AddressingMode mode) 
 {
     uint16_t imm = PC + 1;
@@ -201,7 +321,10 @@ uint16_t CPU::getOperandAddr(AddressingMode mode)
     }
 }
 
-
+/**
+ * @brief Reset emulated CPU state
+ * 
+ */
 void CPU::reset()
 {
     A = 0;
@@ -213,6 +336,11 @@ void CPU::reset()
 }
 
 // todo: better container for program data
+/**
+ * @brief Load program code from vector into CPU memory
+ * 
+ * @param prog vector containing program code as 8-bit values
+ */
 void CPU::load(std::vector<uint8_t> prog)
 {
     // todo: this shouldn't be fixed
@@ -220,6 +348,11 @@ void CPU::load(std::vector<uint8_t> prog)
     memWrite16(0xFFFC, 0x8000);
 }
 
+/**
+ * @brief Load program code from vector and start execution
+ * 
+ * @param prog vector containing program code as 8-bit values
+ */
 void CPU::loadRun(std::vector<uint8_t> prog)
 {
     load(prog);
@@ -227,17 +360,29 @@ void CPU::loadRun(std::vector<uint8_t> prog)
     run();
 }
 
+/**
+ * @brief run: placeholder
+ * 
+ */
 void CPU::run()
 {
     return;
 }
 
+/**
+ * @brief proceed to executing the next instruction
+ * 
+ */
 void CPU::step() 
 {
     execute();
     return;
 }
 
+/**
+ * @brief Execute current instruction
+ * 
+ */
 void CPU::execute()
 {
     using namespace Instruction;
@@ -548,6 +693,129 @@ void CPU::execute()
 
         case PLP: {
             P.raw = sPop8();
+            break;
+        }
+
+        case ROL: {
+            auto op = genericRead();
+            auto carry = nth_bit(op, 7);
+            uint16_t res = (static_cast<uint16_t>(op) << 1 | static_cast<uint16_t>(P.C));
+
+            P.C = carry;
+            P.Z = checkZero(res);
+            P.N = checkNegative(res);
+
+            genericWrite(static_cast<uint8_t>(res));
+            break;
+        }
+
+        case ROR: {
+            auto op = genericRead();
+            auto carry = nth_bit(op, 0);
+            uint8_t res = (op >> 1) | (P.C << 7);
+
+            P.C = carry;
+            P.Z = checkZero(res);
+            P.N = checkNegative(res);
+
+            genericWrite(res);
+            break;
+        }
+
+        case RTI: {
+            P.raw = sPop8();
+            nextPC = sPop16();
+            break;
+        }
+
+        case RTS: {
+            nextPC = sPop16() - 1;
+            break;
+        }
+
+        case SBC: {
+            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto val = memRead(opaddr) ^ 0xFF;
+
+            const uint16_t res = static_cast<uint16_t>(A) + static_cast<uint16_t>(val) + static_cast<uint16_t>(P.C);
+            P.N = checkNegative(res);
+            P.Z = checkZero(res);
+            P.C = checkCarry(res);
+            P.V = checkOverflow(A, val, res);
+            A = static_cast<uint8_t>(res);
+            break;
+        }
+
+        case SEC: {
+            P.C = 1;
+            break;
+        }
+
+        case SED: {
+            P.D = 1;
+            break;
+        }
+        
+        case SEI: {
+            P.I = 1;
+            break;
+        }
+
+        case STA: {
+            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            memWrite(opaddr, A);
+            break;
+        }
+
+        case STX: {
+            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            memWrite(opaddr, X);
+            break;
+        }
+
+        case STY: {
+            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            memWrite(opaddr, Y);
+            break;
+        }
+
+        case TAX: {
+            X = A;
+            P.Z = checkZero(X);
+            P.N = checkNegative(X);
+            break;
+        }
+
+        case TAY: {
+            Y = A;
+            P.Z = checkZero(Y);
+            P.N = checkNegative(Y);
+            break;
+        }
+
+        case TSX: {
+            X = SP;
+            P.Z = checkZero(X);
+            P.N = checkNegative(X);
+            break;
+        }
+
+        case TXA: {
+            A = X;
+            P.Z = checkZero(A);
+            P.N = checkNegative(A);
+            break;
+        }
+
+        case TXS: {
+            SP = X;
+            break;
+        }
+
+        case TYA: {
+            A = Y;
+            P.Z = checkZero(A);
+            P.N = checkNegative(A);
             break;
         }
 

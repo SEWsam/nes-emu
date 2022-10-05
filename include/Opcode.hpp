@@ -1,13 +1,27 @@
+/**
+ * @file Opcode.hpp
+ * @author Samuel Wirth (sewsam.software@gmail.com)
+ * @brief Utility types used for opcode/instruction and addressing mode lookup
+ * @version 0.1
+ * @date 2022-10-05
+ * 
+ * @copyright Copyright (c) 2022
+ * 
+ */
 #pragma once
 
 #include <iostream>
 #include <unordered_map>
 #include <cstddef>
 
-
+// single byte type alias
 using Byte = unsigned char;
 
 
+/**
+ * @brief Addressing mode identifiers for matching
+ * 
+ */
 enum class AddressingMode
 {
     Immediate,
@@ -26,6 +40,10 @@ enum class AddressingMode
 };
 
 namespace Instruction {
+    /**
+     * @brief Instruction names for matching
+     * 
+     */
     enum OpName
     {
         ADC, AND, ASL,
@@ -44,6 +62,10 @@ namespace Instruction {
 }
 
 
+/**
+ * @brief Opcode type including relelvant execution time information about an instruction opcode
+ * 
+ */
 struct Opcode
 {
     Instruction::OpName name;
@@ -52,8 +74,8 @@ struct Opcode
     AddressingMode mode;
 };
 
-
+// Type of Opcode table map unordered_map
 using OpcodeTableMap = std::unordered_map<Byte, Opcode>;
 
-
+// Global Opcode Table
 extern OpcodeTableMap OpcodeTable;

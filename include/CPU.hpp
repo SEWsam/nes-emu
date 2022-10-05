@@ -1,3 +1,14 @@
+/**
+ * @file CPU.hpp
+ * @author Samuel Wirth (sewsam.software@gmail.com)
+ * @brief Emulated 6502 CPU class
+ * @remark CPUFlags union type alias may be misidentified as an error by linting
+ * @version 0.1
+ * @date 2022-10-05
+ * 
+ * @copyright Copyright (c) 2022
+ * 
+ */
 #pragma once
 
 #include "Opcode.hpp"
@@ -7,23 +18,37 @@
 #include <limits>
 #include <array>
 
-
+/**
+ * @brief Union type alias for representing CPU state flags as a single 8-bit value in memory
+ * 
+ */
 using CPUFlags = union {
         struct 
         {
+            // Carry
             uint8_t C : 1;
+            // Zero
             uint8_t Z : 1;
-            uint8_t I : 1; 
+            // Interrupt Disable
+            uint8_t I : 1;
+            // Decimal Mode
             uint8_t D : 1;
+            // Break command
             uint8_t B : 1;
+            // nop
             uint8_t _ : 1;
+            // Overflow
             uint8_t V : 1;
+            // Negative
             uint8_t N : 1;
         };
         uint8_t raw;
 };
 
-
+/**
+ * @brief Main CPU class, emulating 6502 behavior
+ * 
+ */
 class CPU
 {
 private:

@@ -1,9 +1,22 @@
+/**
+ * @file Debugger.cpp
+ * @author Samuel Wirth (sewsam.software@gmail.com)
+ * @brief CPUDebugger implementation file
+ * @version 0.1
+ * @date 2022-10-05
+ * 
+ * @copyright Copyright (c) 2022
+ * 
+ */
 #include <debug/Debugger.hpp>
 
 // std
 #include <iostream>
 
-
+/**
+ * @brief Check validity of CPU object pointer
+ * 
+ */
 void CPUDebugger::checkPtr()
 {
     if (cpuPtr == nullptr)
@@ -12,67 +25,129 @@ void CPUDebugger::checkPtr()
     }
 }
 
-
+/**
+ * @brief Print all CPU registers for debugging
+ * 
+ * @param out std::ostream to output to
+ */
 void CPUDebugger::printRegisters(std::ostream& out)
 {
     out <<
+        std::hex <<
         "A: " << (int)cpuPtr->A << '\n' <<
         "X: " << (int)cpuPtr->X << '\n' <<
         "Y: " << (int)cpuPtr->Y << '\n' <<
         '\n' << 
-        std::hex <<
         "PC: " << "0x" << (int)cpuPtr->PC << '\n' <<
-        "SP: " << "0x" << (int)cpuPtr->SP << '\n';
+        "SP: " << "0x" << (int)cpuPtr->SP << '\n' <<
+        '\n' <<
+        "--P--" << '\n' <<
+        "N: " << (cpuPtr->P.N ? "true" : "false") << '\n' <<
+        "V: " << (cpuPtr->P.V ? "true" : "false") << '\n' <<
+        "B: " << (cpuPtr->P.B ? "true" : "false") << '\n' <<
+        "D: " << (cpuPtr->P.D ? "true" : "false") << '\n' <<
+        "I: " << (cpuPtr->P.I ? "true" : "false") << '\n' <<
+        "Z: " << (cpuPtr->P.Z ? "true" : "false") << '\n' <<
+        "C: " << (cpuPtr->P.C ? "true" : "false") << '\n';
 }
 
+/**
+ * @brief Print all CPU registers for debugging (Using default console)
+ * 
+ */
 void CPUDebugger::printRegisters()
 {
     printRegisters(defaultConsole);
 }
 
 
+/**
+ * @brief Write 8-bit value to debugee memory
+ * 
+ * @param addr address to write to
+ * @param val value to write to memory
+ */
 void CPUDebugger::memWrite(uint16_t addr, uint8_t val)
 {
     checkPtr();
     cpuPtr->memWrite(addr, val);
 }
 
+/**
+ * @brief Write 16-bit vaue to debugee memory
+ * 
+ * @param addr address to write to
+ * @param val 16-bit value to write to memory
+ */
 void CPUDebugger::memWrite16(uint16_t addr, uint16_t val)
 {
     checkPtr();
     cpuPtr->memWrite16(addr, val);
 }
 
+
+/**
+ * @brief Read 8-bit value from debugee memory
+ * 
+ * @param addr address to read from
+ * @return uint8_t 8-bit value read from debugee memory
+ */
 uint8_t CPUDebugger::memRead(uint16_t addr)
 {
     checkPtr();
     return cpuPtr->memRead(addr);
 }
 
+/**
+ * @brief Read 16-bit value from debugee memory
+ * 
+ * @param addr address to read from
+ * @return uint16_t 16-bit value read from debugee memory
+ */
 uint16_t CPUDebugger::memRead16(uint16_t addr)
 {
     checkPtr();
     return cpuPtr->memRead16(addr);
 }
 
+/**
+ * @brief Push 8-bit value onto debugee stack
+ * 
+ * @param val 8-bit value to push onto debugee stack
+ */
 void CPUDebugger::sPush8(uint8_t val)
 {
     checkPtr();
     return cpuPtr->sPush8(val);
 }
 
+/**
+ * @brief Push 16-bit value onto debugee stack
+ * 
+ * @param val 16-bit value to push onto debugee stack
+ */
 void CPUDebugger::sPush16(uint16_t val)
 {
     checkPtr();
     return cpuPtr->sPush16(val);
 }
 
+/**
+ * @brief Pop 8-bit value from debugee stack
+ * 
+ * @return uint8_t 8-bit value popped from debugee stack
+ */
 uint8_t CPUDebugger::sPop8()
 {
     checkPtr();
     return cpuPtr->sPop8();
 }
 
+/**
+ * @brief Pop 16-bit value from debugee stack
+ * 
+ * @return uint8_t 16-bit value popped from debugee stack
+ */
 uint16_t CPUDebugger::sPop16()
 {
     checkPtr();

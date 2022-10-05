@@ -1,3 +1,15 @@
+/**
+ * @file Debugger.hpp
+ * @author Samuel Wirth (sewsam.software@gmail.com)
+ * @brief CPUDebugger class file, friend of CPU class with special access for debugging purposes.
+ * @attention attention Default console is set to std::cout unless the CPUDEBUGGER_USE_NULL_DEFAULT_CONSOLE macro is defined.
+ *  In that case, the nullstream global object is used (no output)
+ * @version 0.1
+ * @date 2022-10-05
+ * 
+ * @copyright Copyright (c) 2022
+ * 
+ */
 #pragma once
 
 #include "../CPU.hpp"
@@ -10,7 +22,10 @@
 #define DEFAULT_CONSOLE  nullstream
 #endif
 
-
+/**
+ * @brief Friend of CPU class, provides access to private members for debugging purposes
+ * 
+ */
 class CPUDebugger
 {
 private:
@@ -19,17 +34,39 @@ private:
 
     void checkPtr();
 public:
+    /**
+     * @brief Construct a new CPUDebugger object (Using default console)
+     * 
+     * @param cpu CPU object to debug
+     */
     CPUDebugger(CPU& cpu) : cpuPtr(&cpu), defaultConsole(DEFAULT_CONSOLE) {}
+    /**
+     * @brief Construct a new CPUDebugger object using a specified std::ostream object as a console.
+     * 
+     * @param cpu CPU object to debug
+     * @param c std::ostream to use for console output
+     */
     CPUDebugger(CPU& cpu, std::ostream& c) : cpuPtr(&cpu), defaultConsole(c) {}
     ~CPUDebugger() {detach(); }
 
+    /**
+     * @brief Attach new CPU object to this CPUDebugger object (update CPU pointer)
+     * 
+     * @param cpu CPU object to debug
+     */
     void attach(CPU& cpu) {cpuPtr = &cpu; }
+
+    /**
+     * @brief Detach current CPU object being debugged (set CPU pointer null)
+     * 
+     */
     void detach() {cpuPtr = nullptr; }
 
     void printRegisters(std::ostream& out);
     void printRegisters();
 
     void executeInstruction(Byte opcode, uint16_t operand);
+
 
     const uint8_t& A() const& {return cpuPtr->A;};
     uint8_t& A() & {return cpuPtr->A;};

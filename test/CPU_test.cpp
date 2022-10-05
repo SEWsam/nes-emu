@@ -1,3 +1,13 @@
+/**
+ * @file CPU_test.cpp
+ * @author Samuel Wirth (sewsam.software@gmail.com)
+ * @brief Tests for CPU class
+ * @version 0.1
+ * @date 2022-10-05
+ * 
+ * @copyright Copyright (c) 2022
+ * 
+ */
 #define CATCH_CONFIG_MAIN
 #include <catch2/catch.hpp>
 

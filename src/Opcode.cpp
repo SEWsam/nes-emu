@@ -1,3 +1,13 @@
+/**
+ * @file Opcode.cpp
+ * @author Samuel Wirth (sewsam.software@gmail.com)
+ * @brief Opcode table defintion
+ * @version 0.1
+ * @date 2022-10-05
+ * 
+ * @copyright Copyright (c) 2022
+ * 
+ */
 #include <Opcode.hpp>
 
 using namespace Instruction;
