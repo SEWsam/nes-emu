@@ -161,20 +161,25 @@ void CPU::memWrite16(uint16_t addr, uint16_t data)
  */
 uint8_t CPU::genericRead()
 {
-    if (currentOpcode.mode == AddressingMode::Accumulator)
+    if (opc.mode == AddressingMode::Accumulator)
     {
         return A;
     }
     else
     {
-        return memRead(getOperandAddr(currentOpcode.mode));
+        return memRead(getOperandAddr());
     }
 }
 
-// branch or jump
+/**
+ * @brief Automatically read 16-bit value from register or operand when applicable
+ * @remark branch or jump
+ * @todo implement genericRead16!!
+ * 
+ * @return uint16_t 16-bit address
+ */
 uint16_t CPU::genericRead16()
 {
-
 }
 
 /**
@@ -184,13 +189,13 @@ uint16_t CPU::genericRead16()
  */
 void CPU::genericWrite(uint8_t data)
 {
-    if (currentOpcode.mode == AddressingMode::Accumulator)
+    if (opc.mode == AddressingMode::Accumulator)
     {
         A = data;
     }
     else
     {
-        memWrite(getOperandAddr(currentOpcode.mode), data);
+        memWrite(getOperandAddr(), data);
     }
 }
 
@@ -240,16 +245,15 @@ uint16_t CPU::sPop16()
 }
 
 /**
- * @brief Get address of instruction operand in the emulated CPU's memory
+ * @brief Get address of current instruction operand in the emulated CPU's memory
  * 
- * @param mode Addressing mode of current instruction
  * @return uint16_t: 16-bit address of operand in memory
  */
-uint16_t CPU::getOperandAddr(AddressingMode mode) 
+uint16_t CPU::getOperandAddr() 
 {
     uint16_t imm = PC + 1;
 
-    switch (mode)
+    switch (this->opc.mode)
     {
         // relative and immediate both return an immediate value
         case AddressingMode::Relative:
@@ -266,7 +270,7 @@ uint16_t CPU::getOperandAddr(AddressingMode mode)
         }
         
         case AddressingMode::ZeroPage_X: {
-            // todo: test this
+            // TODO: test this
             // implicit cast could cause some bullshit down the line.
             uint16_t base = (uint16_t)memRead(imm);
             uint16_t addr = base + X;
@@ -335,7 +339,7 @@ void CPU::reset()
     PC = memRead16(0xFFFC);
 }
 
-// todo: better container for program data
+// TODO: better container for program data
 /**
  * @brief Load program code from vector into CPU memory
  * 
@@ -343,7 +347,7 @@ void CPU::reset()
  */
 void CPU::load(std::vector<uint8_t> prog)
 {
-    // todo: this shouldn't be fixed
+    // TODO: this shouldn't be fixed
     std::copy(prog.begin(), prog.end(), memory.begin() + 0x8000);
     memWrite16(0xFFFC, 0x8000);
 }
@@ -375,7 +379,17 @@ void CPU::run()
  */
 void CPU::step() 
 {
+    // check cycles (29780 cycles - used cycles)
+    cycles = 0;
+
+    resolvePendingInterrupts();
+
+    // fetch & decode
+    opc = OpcodeTable[memRead(PC)];
+
     execute();
+    resolvePendingInterrupts();
+
     return;
 }
 
@@ -386,15 +400,27 @@ void CPU::step()
 void CPU::execute()
 {
     using namespace Instruction;
-    // move to loop / run?
-    currentOpcode = OpcodeTable[memRead(PC)];
-    uint16_t nextPC = PC + currentOpcode.len;
+    uint16_t nextPC = PC + opc.len;
     bool branched = false;
 
-    switch (currentOpcode.name) 
+    switch (opc.name) 
     {
+        case ADC: {
+            const auto opaddr = getOperandAddr();
+            const auto val = memRead(opaddr);
+
+            const uint16_t res = static_cast<uint16_t>(A) + static_cast<uint16_t>(val) + static_cast<uint16_t>(P.C);
+            P.N = checkNegative(res);
+            P.Z = checkZero(res);
+            P.C = checkCarry(res);
+            P.V = checkOverflow(A, val, res);
+
+            A = static_cast<uint8_t>(res);
+            break;
+        }
+
         case AND: { 
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             A = A & memRead(opaddr);
             
             P.Z = checkZero(A);
@@ -415,35 +441,37 @@ void CPU::execute()
         }
 
         case BCC: {
-            // todo: branch instructions - advance cycles properly.
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             if (P.C == 0)
             {
                 nextPC = PC + memRead(opaddr);
+                branched = true;
             }
             break;
         }
 
         case BCS: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             if (P.C == 1)
             {
                 nextPC = PC + memRead(opaddr);
+                branched = true;
             }
             break;
         }
 
         case BEQ: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             if (P.Z == 1)
             {
                 nextPC = PC + memRead(opaddr);
+                branched = true;
             }
             break;
         }
 
         case BIT: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             const auto operand = memRead(opaddr);
 
             P.Z = (A & operand) == 0;
@@ -453,46 +481,56 @@ void CPU::execute()
         }
 
         case BMI: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             if (P.N == 1)
             {
                 nextPC = PC + memRead(opaddr);
+                branched = true;
             }
             break;
         }
 
         case BNE: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             if (P.Z == 0)
             {
                 nextPC = PC + memRead(opaddr);
+                branched = true;
             }
             break;
         }
 
         case BPL: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             if (P.N == 0)
             {
                 nextPC = PC + memRead(opaddr);
+                branched = true;
             }
             break;
         }
 
+        case BRK: {
+            /// @todo interrupt system
+            break;
+        }
+
         case BVC: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             if (P.V == 0)
             {
                 nextPC = PC + memRead(opaddr);
+                branched = true;
             }
             break;
         }
 
         case BVS: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             if (P.V == 1)
             {
                 nextPC = PC + memRead(opaddr);
+                branched = true;
             }
             break;
         }
@@ -518,7 +556,7 @@ void CPU::execute()
         }
 
         case CMP: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             const uint8_t op = memRead(opaddr);
             const uint8_t res = A - op;
 
@@ -530,7 +568,7 @@ void CPU::execute()
         }
 
         case CPX: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             const uint8_t op = memRead(opaddr);
             const uint8_t res = X - op;
 
@@ -541,7 +579,7 @@ void CPU::execute()
         }
         
         case CPY: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             const uint8_t op = memRead(opaddr);
             const uint8_t res = Y - op;
 
@@ -552,7 +590,7 @@ void CPU::execute()
         }
 
         case DEC: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             const uint8_t op = memRead(opaddr);
             const uint8_t res = op - 1;
 
@@ -578,7 +616,7 @@ void CPU::execute()
         }
 
         case EOR: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             const uint8_t op = memRead(opaddr);
             
             A ^= op;
@@ -589,7 +627,7 @@ void CPU::execute()
         }
 
         case INC: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             const uint8_t op = memRead(opaddr);
             const uint8_t res = op + 1;
 
@@ -615,13 +653,13 @@ void CPU::execute()
         }
 
         case JMP: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             nextPC = memRead16(opaddr);
             break;
         }
 
         case JSR: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             // bug prone?
             SP = PC - 1;
             nextPC = memRead16(opaddr); 
@@ -629,7 +667,7 @@ void CPU::execute()
         }
 
         case LDA: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             A = memRead(opaddr);
             P.Z = checkZero(A);
             P.N = checkNegative(A);
@@ -637,7 +675,7 @@ void CPU::execute()
         }
 
         case LDX: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             X = memRead(opaddr);
             P.Z = checkZero(X);
             P.N = checkNegative(X);
@@ -645,7 +683,7 @@ void CPU::execute()
         }
         
         case LDY: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             Y = memRead(opaddr);
             P.Z = checkZero(Y);
             P.N = checkNegative(Y);
@@ -669,7 +707,7 @@ void CPU::execute()
         }
 
         case ORA: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             A |= memRead(opaddr);
             P.Z = checkZero(A);
             P.N = checkNegative(A);
@@ -734,14 +772,39 @@ void CPU::execute()
         }
 
         case SBC: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
-            const auto val = memRead(opaddr) ^ 0xFF;
+            // subtract A - val - ~carry
+            // A: 00000010 (2 native, 2 emu)
+            // op: 00000101 (5 native, 5 emu)
+            const auto opaddr = getOperandAddr();
+            // ~00000101 = 11111010 (250 native, -6 emu)
+            const auto val = ~(memRead(opaddr));
 
+            // desired result: A - op - ~carry, using signed emu arithmetic
+            // but built in aritmetic ops use native logic
+            // so, using native unsigned arithmetic:
+            // A   ~op   carry
+            // 2 + 250 + 0,      which is 252 (16-bit)
+            // as signed emu addition, this is:
+            // A    ~op     carry
+            // 2 +  (-6) +  0
+            // but finalluy, as signed emu subtraction, this is
+            // A    op   ~carry
+            // 2 -  5 -  1
+            
+            // when we NOT the op, we get the inverse of op minus one
+            // adding A + ~op is the same as A + (-op - 1)
+            // finally, (-op - 1) + carry:0 is the same as (-op) - ~carry:0
+            // combining this knowledge, we can understand why:
+            // A + ~op + carry   ==   A + (-op -1) + carry   ==   A - op - ~carry
+            // 2 + -6 + 0        ==   2 + (-5 - 1) + 0       ==   2 - 5  - 1
+            //  = -4                   = -4                        = -4
+        
             const uint16_t res = static_cast<uint16_t>(A) + static_cast<uint16_t>(val) + static_cast<uint16_t>(P.C);
             P.N = checkNegative(res);
             P.Z = checkZero(res);
             P.C = checkCarry(res);
             P.V = checkOverflow(A, val, res);
+
             A = static_cast<uint8_t>(res);
             break;
         }
@@ -762,19 +825,19 @@ void CPU::execute()
         }
 
         case STA: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             memWrite(opaddr, A);
             break;
         }
 
         case STX: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             memWrite(opaddr, X);
             break;
         }
 
         case STY: {
-            const auto opaddr = getOperandAddr(currentOpcode.mode);
+            const auto opaddr = getOperandAddr();
             memWrite(opaddr, Y);
             break;
         }
@@ -820,14 +883,30 @@ void CPU::execute()
         }
 
 
-        default:
-            throw std::runtime_error("Unimplemented instruction.");
-            break;
+        // default:
+        //     throw std::runtime_error("Unimplemented instruction.");
+        //     break;
     }
 
-    // todo: is this right?
-    if (!branched)
+    uint16_t calcCycles = opc.cycles;
+
+    if (operandCrossedPage)
     {
-        PC = nextPC;
+        calcCycles++;
     }
+
+    if (branched)
+    {
+        calcCycles++;
+
+        if (getPageAddr(PC) != getPageAddr(nextPC))
+        {
+            calcCycles++;
+        }
+    }
+
+    cycles += calcCycles;
+
+    // next instr
+    PC = nextPC;
 }

@@ -97,5 +97,5 @@ public:
     uint8_t sPop8();
     uint16_t sPop16();
 
-    // todo: once busses are implemented, allow both bus-based "safe" memory writing, and forced "unsafe" writes.
+    // TODO: once busses are implemented, allow both bus-based "safe" memory writing, and forced "unsafe" writes.
 };

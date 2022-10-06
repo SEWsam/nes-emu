@@ -64,7 +64,7 @@ private:
 
     std::array<uint8_t, 0xFFFF> memory;
 
-    Opcode currentOpcode;
+    Opcode opc;
 
 
     uint8_t memRead(uint16_t addr);
@@ -81,14 +81,18 @@ private:
     uint8_t sPop8();
     uint16_t sPop16();
 
-    uint16_t getOperandAddr(AddressingMode mode);
+    uint16_t getOperandAddr();
+    uint16_t getPageAddr();
 
 
     void execute();
+    void resolvePendingInterrupts();
 
     friend class CPUDebugger;
 
 public:
+    int cycles;
+
     void reset();
     void load(std::vector<uint8_t> prog);
     void loadRun(std::vector<uint8_t> prog);
