@@ -12,6 +12,7 @@
 
 #include <Opcode.hpp>
 #include <util.hpp>
+#include <MemMap.hpp>
 
 // std
 #include <iostream>
@@ -22,6 +23,17 @@
 
 // inline flag calculation
 namespace {
+    /**
+     * @brief Get the Page Address at an address
+     * 
+     * @param address address to get page address of
+     * @return uint16_t page address
+     */
+    inline uint16_t getPageAddr(uint16_t address)
+    {
+        return (address & 0xFF00);
+    }
+
     /**
      * @brief Calculate if value is zero
      * 
@@ -174,12 +186,13 @@ uint8_t CPU::genericRead()
 /**
  * @brief Automatically read 16-bit value from register or operand when applicable
  * @remark branch or jump
- * @todo implement genericRead16!!
+ * @todo revisit
  * 
  * @return uint16_t 16-bit address
  */
 uint16_t CPU::genericRead16()
 {
+    return getOperandAddr();
 }
 
 /**
@@ -206,8 +219,7 @@ void CPU::genericWrite(uint8_t data)
  */
 void CPU::sPush8(uint8_t val)
 {
-    // use var for stack base? (0x0100)
-    memWrite(0x0100 + SP--, val);
+    memWrite(CpuMem::stackbase + SP--, val);
 }
 
 /**
@@ -229,7 +241,7 @@ void CPU::sPush16(uint16_t val)
 uint8_t CPU::sPop8()
 {
     ++SP;
-    return memRead(0x0100 + SP);
+    return memRead(CpuMem::stackbase + SP);
 }
 
 /**
@@ -251,7 +263,8 @@ uint16_t CPU::sPop16()
  */
 uint16_t CPU::getOperandAddr() 
 {
-    uint16_t imm = PC + 1;
+    const uint16_t imm = PC + 1;
+    operandReadCrossedPage = false;
 
     switch (this->opc.mode)
     {
@@ -262,7 +275,7 @@ uint16_t CPU::getOperandAddr()
         }
         
         case AddressingMode::ZeroPage: {
-            return (uint16_t)memRead(imm);
+            return static_cast<uint16_t>(memRead(imm));
         }
         
         case AddressingMode::Absolute: {
@@ -270,37 +283,43 @@ uint16_t CPU::getOperandAddr()
         }
         
         case AddressingMode::ZeroPage_X: {
-            // TODO: test this
-            // implicit cast could cause some bullshit down the line.
-            uint16_t base = (uint16_t)memRead(imm);
-            uint16_t addr = base + X;
+            const uint16_t base = static_cast<uint16_t>(memRead(imm));
+            const uint16_t addr = base + X;
             return addr;
         }
 
         case AddressingMode::ZeroPage_Y: {
-            uint16_t base = (uint16_t)memRead(imm);
-            uint16_t addr = base + Y;
+            const uint16_t base = static_cast<uint16_t>(memRead(imm));
+            const uint16_t addr = base + Y;
             return addr;
         }
 
         case AddressingMode::Absolute_X: {
-            uint16_t base = memRead16(imm);
-            uint16_t addr = base + X;
+            const uint16_t base = memRead16(imm);
+            const uint16_t basePage = getPageAddr(base);
+
+            const uint16_t addr = base + X;
+
+            operandReadCrossedPage = basePage != getPageAddr(addr);
+
             return addr;
         }
 
         case AddressingMode::Absolute_Y: {
-            uint16_t base = memRead16(imm);
-            uint16_t addr = base + Y;
+            const uint16_t base = memRead16(imm);
+            const uint16_t basePage = getPageAddr(base);
+
+            const uint16_t addr = base + Y;
+
+            operandReadCrossedPage = basePage != getPageAddr(addr);
+
             return addr;
         }
 
         case AddressingMode::Indirect_X: {
             // more implicit casting...
-            uint16_t base = memRead(imm);
-            uint16_t ptr = base + X;
-
-            uint16_t deref = memRead16(ptr);
+            const uint16_t ptr = memRead(imm) + X;
+            const uint16_t deref = memRead16(ptr);
 
             return deref;
         }
@@ -309,13 +328,17 @@ uint16_t CPU::getOperandAddr()
             // more implicit casting...
             
             // ($01) -> $0001
-            uint16_t ptr = memRead(imm);
+            const uint16_t ptr = memRead(imm);
 
             // $0001 -> val of $0001
-            uint16_t deref = memRead16(ptr);
+            const uint16_t base = memRead16(ptr);
+            const uint16_t basePage = getPageAddr(base);
 
             // val of $0001 + Y -> final addr
-            uint16_t addr = deref + Y;
+            const uint16_t addr = base + Y;
+
+            operandReadCrossedPage = basePage != getPageAddr(addr);
+
             return addr;
         }
 
@@ -347,9 +370,8 @@ void CPU::reset()
  */
 void CPU::load(std::vector<uint8_t> prog)
 {
-    // TODO: this shouldn't be fixed
-    std::copy(prog.begin(), prog.end(), memory.begin() + 0x8000);
-    memWrite16(0xFFFC, 0x8000);
+    std::copy(prog.begin(), prog.end(), memory.begin() + CpuMem::progRamBase);
+    memWrite16(0xFFFC, CpuMem::progRamBase);
 }
 
 /**
@@ -511,7 +533,11 @@ void CPU::execute()
         }
 
         case BRK: {
-            /// @todo interrupt system
+            sPush16(SP + 2);
+            sPush8(P.raw);
+            P.I = 1;
+            P.B = 1;
+            nextPC = memRead16(CpuMem::irqVector);
             break;
         }
 
@@ -726,6 +752,8 @@ void CPU::execute()
 
         case PLA: {
             A = sPop8();
+            P.Z = checkZero(A);
+            P.N = checkNegative(A);
             break;
         }
 
@@ -883,14 +911,14 @@ void CPU::execute()
         }
 
 
-        // default:
-        //     throw std::runtime_error("Unimplemented instruction.");
-        //     break;
+        default:
+            throw std::runtime_error("Unimplemented instruction.");
+            break;
     }
 
     uint16_t calcCycles = opc.cycles;
 
-    if (operandCrossedPage)
+    if (operandReadCrossedPage)
     {
         calcCycles++;
     }
@@ -909,4 +937,34 @@ void CPU::execute()
 
     // next instr
     PC = nextPC;
+}
+
+void CPU::resolvePendingInterrupts()
+{
+    const uint16_t interruptCycles = 7;
+
+    if (pendingNmi)
+    {
+        sPush16(PC);
+        sPush8(P.raw);
+        P.B = 0;
+        P.I = 1;
+        PC = memRead16(CpuMem::nmiVector);
+
+        cycles += interruptCycles * 2;
+
+        pendingNmi = false;
+    }
+    else if (pendingIrq)
+    {
+        sPush16(PC);
+        sPush8(P.raw);
+        P.B = 0;
+        P.I = 1;
+        PC = memRead16(CpuMem::irqVector);
+
+        cycles += interruptCycles;
+
+        pendingIrq = false;
+    }
 }

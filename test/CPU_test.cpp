@@ -277,4 +277,61 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         REQUIRE(dbg.sPop8() == A);
     }
 
+    SECTION("PHP (Implied)") {
+        uint8_t P = GENERATE(range(0, 255));
+
+        auto prog = program(0x08);
+        cpu.load(prog);
+        cpu.reset();
+
+        dbg.P().raw = P;
+
+        cpu.step();
+
+        REQUIRE(dbg.sPop8() == P);
+    }
+
+    SECTION("PLA (Implied)") {
+        uint8_t val = GENERATE(range(0, 255));
+
+        auto prog = program(0x68);
+        cpu.load(prog);
+        cpu.reset();
+
+        dbg.sPush8(val);
+
+        cpu.step();
+
+        if (val == 0)
+        {
+            REQUIRE(dbg.P().Z == 1);
+        }
+        if (nth_bit(val, 7))
+        {
+            REQUIRE(dbg.P().N == 1);
+        }
+
+        REQUIRE(dbg.A() == val);
+    }
+
+    SECTION("PLP (Implied)") {
+        uint8_t val = GENERATE(range(0, 255));
+
+        auto prog = program(0x28);
+        cpu.load(prog);
+        cpu.reset();
+
+        dbg.sPush8(val);
+
+        cpu.step();
+
+        REQUIRE(dbg.P().C == (int)nth_bit(7, val));
+        REQUIRE(dbg.P().Z == (int)nth_bit(6, val));
+        REQUIRE(dbg.P().I == (int)nth_bit(5, val));
+        REQUIRE(dbg.P().D == (int)nth_bit(4, val));
+        REQUIRE(dbg.P().B == (int)nth_bit(3, val));
+        REQUIRE(dbg.P()._ == (int)nth_bit(2, val));
+        REQUIRE(dbg.P().V == (int)nth_bit(1, val));
+        REQUIRE(dbg.P().N == (int)nth_bit(0, val));
+    }
 }

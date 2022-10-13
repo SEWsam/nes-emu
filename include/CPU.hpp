@@ -66,6 +66,11 @@ private:
 
     Opcode opc;
 
+    bool pendingNmi;
+    bool pendingIrq;
+
+    bool operandReadCrossedPage;
+
 
     uint8_t memRead(uint16_t addr);
     uint16_t memRead16(uint16_t addr);
@@ -82,7 +87,6 @@ private:
     uint16_t sPop16();
 
     uint16_t getOperandAddr();
-    uint16_t getPageAddr();
 
 
     void execute();
