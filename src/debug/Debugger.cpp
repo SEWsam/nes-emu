@@ -10,8 +10,57 @@
  */
 #include <debug/Debugger.hpp>
 
+#include <MemMap.hpp>
+
 // std
 #include <iostream>
+
+
+/**
+ * @brief Manually execute a single instruction by overwriting the current instruction at PC
+ * 
+ * @param opcode Opcode of instruction to execute
+ * @param operand 8-bit or 16-bit operand of instruction
+ */
+void CPUDebugger::executeInstruction(Byte opcode, uint16_t operand)
+{
+    checkPtr();
+    cpuPtr->memWrite(cpuPtr->PC, opcode);
+    if ((operand >> 8) == 0)
+    {
+       cpuPtr->memWrite(cpuPtr->PC + 1, operand);
+    }
+    else 
+    {
+       cpuPtr->memWrite16(cpuPtr->PC + 1, operand);
+    }
+
+    cpuPtr->step();
+}
+
+/**
+ * @brief Manually execute a single instruction by overwriting the current instruction at PC
+ * 
+ * @param opcode Opcode of instruction to execute
+ */
+void CPUDebugger::executeInstruction(Byte opcode)
+{
+    checkPtr();
+    cpuPtr->memWrite(cpuPtr->PC, opcode);
+
+    cpuPtr->step();
+}
+
+/**
+ * @brief Reset CPU state, ready for execution without loading program ROM
+ * 
+ */
+void CPUDebugger::debugReset()
+{
+    checkPtr();
+    cpuPtr->memWrite16(0xFFFC, CpuMem::progRamBase);
+    cpuPtr->reset();
+}
 
 /**
  * @brief Check validity of CPU object pointer

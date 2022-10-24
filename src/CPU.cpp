@@ -359,6 +359,7 @@ void CPU::reset()
     Y = 0;
     P.raw = 0;
 
+    SP = 0xFF;
     PC = memRead16(0xFFFC);
 }
 
@@ -679,16 +680,14 @@ void CPU::execute()
         }
 
         case JMP: {
-            const auto opaddr = getOperandAddr();
-            nextPC = memRead16(opaddr);
+            nextPC = getOperandAddr();
             break;
         }
 
         case JSR: {
-            const auto opaddr = getOperandAddr();
             // bug prone?
-            SP = PC - 1;
-            nextPC = memRead16(opaddr); 
+            sPush16(nextPC - 1);
+            nextPC = getOperandAddr(); 
             break;
         }
 

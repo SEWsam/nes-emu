@@ -66,6 +66,9 @@ public:
     void printRegisters();
 
     void executeInstruction(Byte opcode, uint16_t operand);
+    void executeInstruction(Byte opcode);
+
+    void debugReset();
 
 
     const uint8_t& A() const& {return cpuPtr->A;};
@@ -85,6 +88,12 @@ public:
     CPUFlags&& P() && {return std::move(cpuPtr->P);};
 
     const uint16_t& PC() const& {return cpuPtr->PC;};
+    uint16_t& PC() & {return cpuPtr->PC;};
+    uint16_t&& PC() && {return std::move(cpuPtr->PC);};
+
+    const uint8_t& SP() const& {return cpuPtr->SP;};
+    uint8_t& SP() & {return cpuPtr->SP;};
+    uint8_t&& SP() && {return std::move(cpuPtr->SP);};
 
     void memWrite(uint16_t addr, uint8_t val);
     void memWrite16(uint16_t addr, uint16_t val);
