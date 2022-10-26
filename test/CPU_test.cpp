@@ -9,7 +9,7 @@
  * 
  */
 #define CATCH_CONFIG_MAIN
-#include <catch2/catch.hpp>
+#include <catch.hpp>
 
 // project
 #include <CPU.hpp>
@@ -32,7 +32,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
     SECTION("ADC (Immediate)") {
         int8_t A = GENERATE(range(0, 255));
         int8_t val = GENERATE(range(0, 255));
-        uint C = GENERATE(range(0, 1));
+        uint8_t C = GENERATE(range(0, 1));
 
         int8_t res = A + val + nth_bit(C, 0);
 
@@ -702,7 +702,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
     SECTION("SBC (Immediate)") {
         int8_t A = GENERATE(range(0, 255));
         int8_t val = GENERATE(range(0, 255));
-        uint C = GENERATE(range(0, 1));
+        uint8_t C = GENERATE(range(0, 1));
 
         int8_t res = A - val - nth_bit(~C, 0);
 
