@@ -38,6 +38,13 @@ target_compile_definitions(NES-EMU PUBLIC "$<$<CONFIG:DEBUG>:DEBUG>")
 include(Catch)
 catch_discover_tests(unit_tests)
 
+get_property(dirs DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY INCLUDE_DIRECTORIES)
+foreach(dir ${dirs})
+    if(EXISTS ${dir}/catch.hpp)
+        target_compile_definitions(unit_tests PUBLIC "CATCH_IN_INCLUDE_ROOT")
+    endif()
+endforeach()
+
 
 set(CPACK_PROJECT_NAME ${PROJECT_NAME})
 set(CPACK_PROJECT_VERSION ${PROJECT_VERSION})

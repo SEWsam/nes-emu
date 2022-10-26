@@ -9,7 +9,11 @@
  * 
  */
 #define CATCH_CONFIG_MAIN
+#ifdef CATCH_IN_INCLUDE_ROOT
+#include <catch2.hpp>
+#else
 #include <catch2/catch.hpp>
+#endif
 
 // project
 #include <CPU.hpp>
