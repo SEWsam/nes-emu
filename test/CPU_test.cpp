@@ -17,6 +17,8 @@
 #include <debug/Debugger.hpp>
 #include <Opcode.hpp>
 #include <MemMap.hpp>
+#include <Bus.hpp>
+#include <PPU.hpp>
 
 #include "instruction_helper.hpp"
 
@@ -26,8 +28,14 @@
 
 
 TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU]") {
-    CPU cpu{};
+    RAM ram{};
+    VRAM vram{};
+    Cartridge cart{};
+    Bus* bus;
+    CPU cpu{bus->cbus};
+    PPU ppu{};
     CPUDebugger dbg{cpu};
+    bus = new Bus{cpu, ppu, ram, vram, cart};
 
     SECTION("ADC (Immediate)") {
         int8_t A = GENERATE(range(0, 255));

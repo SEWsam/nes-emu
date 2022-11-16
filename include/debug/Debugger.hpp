@@ -70,6 +70,8 @@ public:
 
     void debugReset();
 
+    std::ostream& print() & {return defaultConsole;};
+
 
     const uint8_t& A() const& {return cpuPtr->A;};
     uint8_t& A() & {return cpuPtr->A;};

@@ -12,6 +12,8 @@
 #pragma once
 
 #include "Opcode.hpp"
+#include "RAM.hpp"
+#include "Bus.hpp"
 
 // std
 #include <cstdint>
@@ -26,21 +28,21 @@ using CPUFlags = union {
         struct 
         {
             // Carry
-            uint8_t C : 1;
+            bool C : 1;
             // Zero
-            uint8_t Z : 1;
+            bool Z : 1;
             // Interrupt Disable
-            uint8_t I : 1;
+            bool I : 1;
             // Decimal Mode
-            uint8_t D : 1;
+            bool D : 1;
             // Break command
-            uint8_t B : 1;
+            bool B : 1;
             // nop
-            uint8_t _ : 1;
+            bool _ : 1;
             // Overflow
-            uint8_t V : 1;
+            bool V : 1;
             // Negative
-            uint8_t N : 1;
+            bool N : 1;
         };
         uint8_t raw;
 };
@@ -62,7 +64,7 @@ private:
 
     CPUFlags P;
 
-    std::array<uint8_t, 0xFFFF> memory;
+    Bus::CBus bus;
 
     Opcode opc;
 
@@ -97,9 +99,14 @@ private:
 public:
     int cycles;
 
+    CPU(Bus::CBus cbus) : bus(cbus) {};
+
     void reset();
     void load(std::vector<uint8_t> prog);
     void loadRun(std::vector<uint8_t> prog);
+
+    void irq();
+    void nmi();
 
     void run();    
     void step();

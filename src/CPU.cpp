@@ -105,6 +105,12 @@ namespace {
 
 }
 
+
+void CPU::load(std::vector<uint8_t> prog)
+{
+    return;
+}
+
 /**
  * @brief Read 8-bit value at an address in the emulated CPU's memory array
  * 
@@ -113,7 +119,7 @@ namespace {
  */
 uint8_t CPU::memRead(uint16_t addr)
 {
-    return memory[addr];
+    return bus.read(addr);
 }
 
 /**
@@ -149,7 +155,7 @@ uint16_t CPU::memRead16(uint16_t addr)
  */
 void CPU::memWrite(uint16_t addr, uint8_t data)
 {
-    memory[addr] = data;
+    bus.write(addr, data);
 }
 
 /**
@@ -354,6 +360,7 @@ uint16_t CPU::getOperandAddr()
  */
 void CPU::reset()
 {
+    // TODO: ROM loading
     A = 0;
     X = 0;
     Y = 0;
@@ -363,17 +370,7 @@ void CPU::reset()
     PC = memRead16(0xFFFC);
 }
 
-// TODO: better container for program data
-/**
- * @brief Load program code from vector into CPU memory
- * 
- * @param prog vector containing program code as 8-bit values
- */
-void CPU::load(std::vector<uint8_t> prog)
-{
-    std::copy(prog.begin(), prog.end(), memory.begin() + CpuMem::progRamBase);
-    memWrite16(0xFFFC, CpuMem::progRamBase);
-}
+
 
 /**
  * @brief Load program code from vector and start execution
@@ -382,9 +379,29 @@ void CPU::load(std::vector<uint8_t> prog)
  */
 void CPU::loadRun(std::vector<uint8_t> prog)
 {
-    load(prog);
     reset();
     run();
+}
+
+/**
+ * @brief Trigger maskable Interrupt Request if interrupts enabled.
+ * 
+ */
+void CPU::irq()
+{
+    if (!P.I)
+    {
+        pendingIrq = true;
+    }
+}
+
+/**
+ * @brief Trigger non-maskable interrupt request.
+ * 
+ */
+void CPU::nmi()
+{
+    pendingNmi = true;
 }
 
 /**

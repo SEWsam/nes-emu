@@ -10,6 +10,9 @@
  */
 #include <Opcode.hpp>
 #include <CPU.hpp>
+#include <Bus.hpp>
+#include <NES.hpp>
+#include <Cartridge.hpp>
 
 #ifndef DEBUG
 #define CPUDEBUGGER_USE_NULL_DEFAULT_CONSOLE
@@ -39,22 +42,20 @@ std::vector<uint8_t> prog = {
 
 
 int main(int argc, char** argv) {
-    CPU cpu{};
-    cpu.loadRun(prog);
+    NES nes{};
+    Cartridge cart{};
+
 
     while (true)
     {
         try {
-            cpu.step();
+            nes.execute();
         }
         catch (std::exception& e) {
             std::cout << e.what() << '\n';
             break;
         }
     }
-
-    CPUDebugger dbg{cpu};
-    dbg.printRegisters();
 
     return 0;
 }
