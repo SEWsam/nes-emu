@@ -9,10 +9,7 @@
  * 
  */
 #pragma once
-#include <iostream>
-#include <fstream>
 
-#include <kaitai/kaitaistream.h>
 
 
 class Cartridge

@@ -21,7 +21,7 @@ add_executable(NES-EMU ${NES-EMU_MAIN})
 target_link_libraries(NES-EMU NES-EMU_CORE ${kaitai-runtime})
 
 add_executable(unit_tests ${TEST-SOURCES})
-target_link_libraries(unit_tests NES-EMU_CORE Catch2::Catch2WithMain)
+target_link_libraries(unit_tests NES-EMU_CORE Catch2::Catch2WithMain ${kaitai-runtime})
 
 # Boost support
 set(Boost_USE_STATIC_LIBS OFF) 

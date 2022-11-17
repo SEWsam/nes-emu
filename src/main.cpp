@@ -46,16 +46,5 @@ int main(int argc, char** argv) {
     Cartridge cart{};
 
 
-    while (true)
-    {
-        try {
-            nes.execute();
-        }
-        catch (std::exception& e) {
-            std::cout << e.what() << '\n';
-            break;
-        }
-    }
-
-    return 0;
+   return 0; 
 }
