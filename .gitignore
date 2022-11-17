@@ -1,3 +1,5 @@
 /.vscode
 /build
 .DS_Store
+include/ROMParsers/ines.h
+src/ROMParsers/ines.cpp
