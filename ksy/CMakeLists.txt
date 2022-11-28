@@ -11,6 +11,7 @@ add_custom_target(BuildInesParsers ALL DEPENDS ${INES_CPP_OUT} ${INES_H_OUT} ${I
         -DSOURCE_PATH=${INES_CPP_OUT}
         -DINCLUDE_DIR=${include_dir}
         -P ${CMAKE_CURRENT_LIST_DIR}/FixIncludes.cmake
+    COMMENT "Fixing inclusion references in struct parsers..."
 )
 
 # re-compile if dependency changed 

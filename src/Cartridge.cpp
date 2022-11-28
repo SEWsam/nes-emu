@@ -10,6 +10,11 @@
 
 namespace fs = std::filesystem;
 
+Cartridge::Cartridge()
+{
+    return;
+}
+
 void Cartridge::loadRom(fs::path romPath)
 {
     std::ifstream is{romPath, std::ifstream::binary};

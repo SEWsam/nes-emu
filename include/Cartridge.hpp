@@ -10,12 +10,14 @@
  */
 #pragma once
 
+#include <filesystem>
+
 namespace fs = std::filesystem;
 
 class Cartridge
 {
 public:
     Cartridge();
-    void Cartridge::loadRom(fs::path romPath);
+    void loadRom(fs::path romPath);
 };
 
