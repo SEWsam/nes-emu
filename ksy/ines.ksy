@@ -1,3 +1,4 @@
+# TODO: nes 2.0
 meta:
   id: ines
   file-extension: nes

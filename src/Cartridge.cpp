@@ -1,18 +1,19 @@
 #include <Cartridge.hpp>
 
-#include <iostream>
-#include <fstream>
-
 #include <kaitai/kaitaistream.h>
 #include <ROMParsers/ines.h>
 
-Cartridge::Cartridge()
+// std
+#include <iostream>
+#include <fstream>
+#include<filesystem>
+
+namespace fs = std::filesystem;
+
+void Cartridge::loadRom(fs::path romPath)
 {
-    std::ifstream romFile{"./zelda.nes", std::ifstream::binary};
-    kaitai::kstream ks{&romFile};
+    std::ifstream is{romPath, std::ifstream::binary};
+    kaitai::kstream ks{&is};
 
-    ines_t data{&ks};
-
-    std::cout << data.prg_rom() << '\n';
-
+    ines_t rom_data{&ks};
 }

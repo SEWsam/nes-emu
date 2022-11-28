@@ -6,7 +6,11 @@ get_property(include_dir DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY INCLUDE_
 
 # Ensures output files always exist (build target rule if output missing)
 add_custom_target(BuildInesParsers ALL DEPENDS ${INES_CPP_OUT} ${INES_H_OUT} ${INES_CPP_TEMP} ${INES_H_TEMP}
-
+    COMMAND ${CMAKE_COMMAND}
+        -DHEADER_PATH=${INES_H_OUT}
+        -DSOURCE_PATH=${INES_CPP_OUT}
+        -DINCLUDE_DIR=${include_dir}
+        -P ${CMAKE_CURRENT_LIST_DIR}/FixIncludes.cmake
 )
 
 # re-compile if dependency changed 
@@ -23,11 +27,7 @@ add_custom_command(OUTPUT ${INES_CPP_OUT} ${INES_H_OUT}
 
     COMMAND ${CMAKE_COMMAND} -E copy ${INES_CPP_TEMP} ${INES_CPP_OUT}
     COMMAND ${CMAKE_COMMAND} -E copy ${INES_H_TEMP} ${INES_H_OUT}
-    COMMAND ${CMAKE_COMMAND}
-        -DHEADER_PATH=${INES_H_OUT}
-        -DSOURCE_PATH=${INES_CPP_OUT}
-        -DINCLUDE_DIR=${include_dir}
-        -P ${CMAKE_CURRENT_LIST_DIR}/FixIncludes.cmake
+
     # gen header, gen source, parser source
     DEPENDS 
         ${INES_CPP_TEMP} ${INES_H_TEMP} ${CMAKE_CURRENT_LIST_DIR}/ines.ksy
