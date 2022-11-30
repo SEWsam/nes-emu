@@ -11,13 +11,18 @@
 #pragma once
 
 #include <filesystem>
+#include <vector>
 
 namespace fs = std::filesystem;
 
 class Cartridge
 {
 public:
+    std::vector<uint8_t> vec;
+
     Cartridge();
     void loadRom(fs::path romPath);
+
+    uint8_t cpuRead(uint16_t addr);
 };
 

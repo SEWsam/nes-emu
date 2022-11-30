@@ -25,11 +25,12 @@ namespace CpuMem {
     
     constexpr uint16_t cpuIoRegistersBase = 0x4000;
 
+
     constexpr uint16_t progRamBase    = 0x8000;
     constexpr uint16_t progRamSize    = K(32);
     constexpr uint32_t progRamEnd     = progRamBase + progRamSize;
 
-    constexpr uint16_t stackbase      = 0x0100;
+    constexpr uint16_t stackBase      = 0x0100;
 
     constexpr uint16_t nmiVector      = 0xFFFA;  // + 0xFFFB
     constexpr uint16_t resetVector    = 0xFFFC; // + 0xFFFD

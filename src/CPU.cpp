@@ -119,7 +119,7 @@ void CPU::load(std::vector<uint8_t> prog)
  */
 uint8_t CPU::memRead(uint16_t addr)
 {
-    return bus.read(addr);
+    return bus->read(addr);
 }
 
 /**
@@ -155,7 +155,7 @@ uint16_t CPU::memRead16(uint16_t addr)
  */
 void CPU::memWrite(uint16_t addr, uint8_t data)
 {
-    bus.write(addr, data);
+    bus->write(addr, data);
 }
 
 /**
@@ -225,7 +225,7 @@ void CPU::genericWrite(uint8_t data)
  */
 void CPU::sPush8(uint8_t val)
 {
-    memWrite(CpuMem::stackbase + SP--, val);
+    memWrite(CpuMem::stackBase + SP--, val);
 }
 
 /**
@@ -247,7 +247,7 @@ void CPU::sPush16(uint16_t val)
 uint8_t CPU::sPop8()
 {
     ++SP;
-    return memRead(CpuMem::stackbase + SP);
+    return memRead(CpuMem::stackBase + SP);
 }
 
 /**
@@ -402,6 +402,15 @@ void CPU::irq()
 void CPU::nmi()
 {
     pendingNmi = true;
+}
+
+/**
+ * @brief 
+ * @todo Rewrite placeholder code
+ */
+uint8_t CPU::ioRead(uint16_t addr)
+{
+    return addr + 1;
 }
 
 /**

@@ -6,7 +6,7 @@
 // std
 #include <iostream>
 #include <fstream>
-#include<filesystem>
+#include <filesystem>
 
 namespace fs = std::filesystem;
 
@@ -21,4 +21,9 @@ void Cartridge::loadRom(fs::path romPath)
     kaitai::kstream ks{&is};
 
     ines_t rom_data{&ks};
+}
+
+uint8_t Cartridge::cpuRead(uint16_t addr)
+{
+    return vec[addr];
 }

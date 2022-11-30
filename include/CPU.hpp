@@ -64,7 +64,7 @@ private:
 
     CPUFlags P;
 
-    Bus::CBus bus;
+    Bus::CBus* bus;
 
     Opcode opc;
 
@@ -99,7 +99,7 @@ private:
 public:
     int cycles;
 
-    CPU(Bus::CBus cbus) : bus(cbus) {};
+    CPU(Bus::CBus& cbus) : bus(&cbus) {};
 
     void reset();
     void load(std::vector<uint8_t> prog);
@@ -107,6 +107,8 @@ public:
 
     void irq();
     void nmi();
+
+    uint8_t ioRead(uint16_t addr);
 
     void run();    
     void step();

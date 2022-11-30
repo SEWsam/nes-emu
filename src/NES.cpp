@@ -5,6 +5,7 @@
 NES::NES() : cpu{bus.cbus}, bus{cpu, ppu, ram, vram, cart}
 {
     cpu.reset();
+    cart.loadRom("./zelda.nes");
     return;
 }
 

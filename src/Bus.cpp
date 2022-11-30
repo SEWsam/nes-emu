@@ -2,6 +2,7 @@
 
 #include <MemMap.hpp>
 #include <CPU.hpp>
+#include <PPU.hpp>
 
 
 Bus::Bus(CPU& cpu, PPU& ppu, RAM& ram, VRAM& vram, Cartridge& cart): cpu(&cpu), ppu(&ppu), cpuRAM(&ram), ppuVRAM(&vram), cartridge(&cart)
@@ -11,10 +12,20 @@ Bus::Bus(CPU& cpu, PPU& ppu, RAM& ram, VRAM& vram, Cartridge& cart): cpu(&cpu), 
 
 uint8_t Bus::CBus::read(uint16_t addr)
 {
-    if (addr < CpuMem::internalRamEnd)
+    if (addr >= CpuMem::progRamBase)
     {
-        return bus.cpuRAM->read(addr);
+        return bus.cartridge->cpuRead(addr);
     }
+    else if (addr >= CpuMem::cpuIoRegistersBase)
+    {
+        return bus.cpu->ioRead(addr);
+    }
+    else if (addr >= CpuMem::ppuIoRegistersBase)
+    {
+        return bus.ppu->ioRead(addr);
+    }
+
+    return bus.cpuRAM->read(addr);
 }
 
 void Bus::CBus::write(uint16_t addr, uint8_t data)

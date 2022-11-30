@@ -3,6 +3,7 @@ include(${CMAKE_CURRENT_LIST_DIR}/ROMParsers/CMakeLists.txt)
 
 list(APPEND SOURCES 
     ${CMAKE_CURRENT_LIST_DIR}/CPU.cpp 
+    ${CMAKE_CURRENT_LIST_DIR}/PPU.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Opcode.cpp
     ${CMAKE_CURRENT_LIST_DIR}/Bus.cpp
     ${CMAKE_CURRENT_LIST_DIR}/NES.cpp

@@ -10,7 +10,10 @@
  */
 #pragma once
 
+#include <cstdint>
+
 class PPU
 {
-
+public:
+    uint8_t ioRead(uint16_t addr);
 };
