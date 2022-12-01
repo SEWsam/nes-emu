@@ -10,15 +10,18 @@
  */
 #pragma once
 
+#include "base.hpp"
+
 #include <filesystem>
-#include <vector>
+#include <array>
 
 namespace fs = std::filesystem;
 
 class Cartridge
 {
+private:
+    std::array<uint8_t, K(4) * 128> prg_rom;
 public:
-    std::vector<uint8_t> vec;
 
     Cartridge();
     void loadRom(fs::path romPath);

@@ -21,9 +21,11 @@ void Cartridge::loadRom(fs::path romPath)
     kaitai::kstream ks{&is};
 
     ines_t rom_data{&ks};
+    std::copy(std::begin(rom_data.prg_rom()), std::end(rom_data.prg_rom()), std::begin(prg_rom));
+    return;
 }
 
 uint8_t Cartridge::cpuRead(uint16_t addr)
 {
-    return vec[addr];
+    return prg_rom[addr];
 }

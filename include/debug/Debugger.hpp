@@ -18,7 +18,7 @@
 #include <iostream>
 #define DEFAULT_CONSOLE std::cout
 #else
-#include "../util.hpp"
+#include "../base.hpp"
 #define DEFAULT_CONSOLE  nullstream
 #endif
 

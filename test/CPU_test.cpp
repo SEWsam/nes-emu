@@ -13,7 +13,7 @@
 
 // project
 #include <CPU.hpp>
-#include <util.hpp>
+#include <base.hpp>
 #include <debug/Debugger.hpp>
 #include <Opcode.hpp>
 #include <MemMap.hpp>

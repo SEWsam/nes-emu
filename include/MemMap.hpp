@@ -10,8 +10,7 @@
  */
 #pragma once
 
-#include <cstdint>
-#define K(n) (n * 1024)
+#include "base.hpp"
 
 namespace CpuMem {
     //TODO: Complete Memory layout

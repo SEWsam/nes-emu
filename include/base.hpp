@@ -1,7 +1,7 @@
 /**
- * @file util.hpp
+ * @file base.hpp
  * @author Samuel Wirth (sewsam.software@gmail.com)
- * @brief Main utility objects, types, templates, and inline functions used across the project
+ * @brief Utility/helper functions for this project
  * @version 0.1
  * @date 2022-10-05
  * 
@@ -10,7 +10,33 @@
  */
 #pragma once
 
+#include <cstdint>
 #include <iostream>
+#include <concepts>
+
+/**
+ * @brief Concept constraining type to numeric type (integral or floating point)
+ * 
+ * @tparam T input type
+ */
+template <typename T>
+concept Numeric = std::integral<T> or std::floating_point<T>;
+
+/**
+ * @brief Expands to size of n KB in bytes
+ * 
+ * @param n num KB to get in bytes
+ * @return constexpr size_t n KB in bytes
+ */
+constexpr size_t K(size_t n) {return n*1024;}
+
+/**
+ * @brief Expands to size of n MB in bytes
+ * 
+ * @param n num MB to get in bytes
+ * @return constexpr size_t n MB in bytes
+ */
+constexpr size_t M(size_t n) {return n*1024*1024;}
 
 /**
  * @brief Get value of bit at nth position in a number
