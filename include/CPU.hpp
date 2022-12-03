@@ -68,10 +68,10 @@ private:
 
     Opcode opc;
 
-    bool pendingNmi;
-    bool pendingIrq;
+    bool pendingNmi = false;
+    bool pendingIrq = false;
 
-    bool operandReadCrossedPage;
+    bool operandReadCrossedPage = false;
 
 
     uint8_t memRead(uint16_t addr);

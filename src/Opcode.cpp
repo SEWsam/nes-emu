@@ -14,7 +14,7 @@ using namespace Instruction;
 
 
 OpcodeTableMap OpcodeTable = {
-    /* {Byte Code, Opcode {OpName name, int len, int cycles, AddressingMode mode}} */
+    /* {Byte Code, Opcode {Type name, int len, int cycles, AddressingMode mode}} */
 
     {0x69, {ADC, 2, 2, AddressingMode::Immediate}},
     {0x65, {ADC, 2, 3, AddressingMode::ZeroPage}},

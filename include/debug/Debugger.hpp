@@ -34,6 +34,8 @@ private:
 
     void checkPtr();
 public:
+    CPUDebugger() : defaultConsole(DEFAULT_CONSOLE) {};
+
     /**
      * @brief Construct a new CPUDebugger object (Using default console)
      * 
@@ -64,6 +66,9 @@ public:
 
     void printRegisters(std::ostream& out);
     void printRegisters();
+
+    std::string disassemble();
+    std::string disassemble(uint16_t addr);
 
     void executeInstruction(Byte opcode, uint16_t operand);
     void executeInstruction(Byte opcode);

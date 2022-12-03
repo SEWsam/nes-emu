@@ -13,6 +13,7 @@
 #include "CPU.hpp"
 #include "APU.hpp"
 #include "PPU.hpp"
+#include "debug/Debugger.hpp"
 
 class NES
 {
@@ -25,8 +26,12 @@ private:
     APU apu;
     CPU cpu;
     PPU ppu;
+
+    CPUDebugger debugger;
+
 public:
     NES();
 
+    bool stop = false;
     void execute();
 };

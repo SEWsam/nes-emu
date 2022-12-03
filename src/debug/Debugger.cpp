@@ -14,6 +14,8 @@
 
 // std
 #include <iostream>
+#include <sstream>
+#include <iomanip>
 
 
 /**
@@ -107,6 +109,78 @@ void CPUDebugger::printRegisters(std::ostream& out)
 void CPUDebugger::printRegisters()
 {
     printRegisters(defaultConsole);
+}
+
+std::string CPUDebugger::disassemble(uint16_t addr)
+{
+    checkPtr();
+    std::stringstream ret;
+
+    const auto initialPC = cpuPtr->PC;
+    const auto initialOpcode = cpuPtr->opc;
+
+    const Opcode instr = OpcodeTable[memRead(addr)];
+    std::string name = Instruction::Name[instr.name];
+
+    uint16_t opaddr = 0;
+    // hacky stuff
+    if (!(instr.mode == AddressingMode::Implicit))
+    {
+        cpuPtr->PC = addr;
+        cpuPtr->opc = instr;
+        opaddr = cpuPtr->getOperandAddr();
+        cpuPtr->PC = initialPC;
+        cpuPtr->opc = initialOpcode;
+    }
+
+    ret << name << " ";
+    switch (instr.mode)
+    {
+    case AddressingMode::Absolute:
+        ret << "$" << std::setfill('0') << std::setw(4) << std::hex << (int)memRead16(opaddr);
+        break;
+    case AddressingMode::Absolute_X:
+        ret << "$" << std::setfill('0') << std::setw(4) << std::hex << (int)memRead16(opaddr) << ",X";
+        break;
+    case AddressingMode::Absolute_Y:
+        ret << "$" << std::setfill('0') << std::setw(4) << std::hex << (int)memRead16(opaddr) << ", Y";
+        break;
+    case AddressingMode::ZeroPage:
+    case AddressingMode::Relative:
+        ret << "$" << std::setfill('0') << std::setw(2) << std::hex << (int)memRead(opaddr);
+        break;
+    case AddressingMode::ZeroPage_X:
+        ret << "$" << std::setfill('0') << std::setw(2) << std::hex << (int)memRead(opaddr) << ",X";
+        break;
+    case AddressingMode::ZeroPage_Y:
+        ret << "$" << std::setfill('0') << std::setw(2) << std::hex << (int)memRead(opaddr) << ",Y";
+        break;
+    case AddressingMode::Immediate:
+        ret << "#$" << std::setfill('0') << std::setw(2) << std::hex << (int)memRead(opaddr);
+        break;
+    case AddressingMode::Indirect:
+        ret << "($" << std::setfill('0') << std::setw(4) << std::hex << (int)memRead16(opaddr) << ")";
+        break;
+    case AddressingMode::Indirect_X:
+        ret << "($" << std::setfill('0') << std::setw(2) << std::hex << (int)memRead(opaddr) << ",X)";
+        break;
+    case AddressingMode::Indirect_Y:
+        ret << "($" << std::setfill('0') << std::setw(2) << std::hex << (int)memRead(opaddr) << "),Y";
+        break;
+    case AddressingMode::Accumulator:
+        ret << "A";
+        break;
+    case AddressingMode::Implicit:
+        ret << "";
+        break;
+    }
+
+    return ret.str();
+}
+
+std::string CPUDebugger::disassemble()
+{
+    return disassemble(PC());
 }
 
 

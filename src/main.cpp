@@ -45,6 +45,11 @@ int main(int argc, char** argv) {
     NES nes{};
     Cartridge cart{};
 
+    while (!nes.stop)
+    {
+        nes.execute();
+    }
+
 
    return 0; 
 }
