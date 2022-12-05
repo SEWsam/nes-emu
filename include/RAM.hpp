@@ -11,14 +11,15 @@
 #pragma once    
 
 #include "MemMap.hpp"
-#include "Memory.hpp"
 
 #include <array>
 #include <exception>
 
-class RAM : public NESMemory<0x0800>
+class RAM
 {
 private:
+    std::array<uint8_t, 0x0800> memory;
+
     uint16_t mapToMemoryLayout(uint16_t addr)
     {
         if (addr > CpuMem::internalRamEnd)
@@ -27,4 +28,7 @@ private:
         }
         return addr % CpuMem::internalRamSize;
     };
+public:
+    uint8_t read(uint16_t addr) {return memory[mapToMemoryLayout(addr)];}
+    void write(uint16_t addr, uint8_t data) {memory[mapToMemoryLayout(addr)] = data;}
 };

@@ -16,4 +16,5 @@ class PPU
 {
 public:
     uint8_t ioRead(uint16_t addr);
+    void ioWrite(uint16_t addr, uint8_t data);
 };

@@ -14,7 +14,7 @@ uint8_t Bus::CBus::read(uint16_t addr)
 {
     if (addr >= CpuMem::progRamBase)
     {
-        return bus.cartridge->cpuRead(addr);
+        return bus.cartridge->read(addr);
     }
     else if (addr >= CpuMem::cpuIoRegistersBase)
     {
@@ -30,5 +30,18 @@ uint8_t Bus::CBus::read(uint16_t addr)
 
 void Bus::CBus::write(uint16_t addr, uint8_t data)
 {
+    if (addr >= CpuMem::progRamBase)
+    {
+        bus.cartridge->write(addr, data);
+    }
+    else if (addr >= CpuMem::cpuIoRegistersBase)
+    {
+        bus.cpu->ioWrite(addr, data);
+    }
+    else if (addr >= CpuMem::ppuIoRegistersBase)
+    {
+        bus.ppu->ioWrite(addr, data);
+    }
+
     bus.cpuRAM->write(addr, data);
 }

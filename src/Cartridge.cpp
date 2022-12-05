@@ -25,7 +25,7 @@ void Cartridge::loadRom(fs::path romPath)
     return;
 }
 
-uint8_t Cartridge::cpuRead(uint16_t addr)
+uint8_t Cartridge::read(uint16_t addr)
 {
     return prg_rom[addr];
 }
