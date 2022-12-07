@@ -43,7 +43,6 @@ std::vector<uint8_t> prog = {
 
 int main(int argc, char** argv) {
     NES nes{};
-    Cartridge cart{};
 
     while (!nes.stop)
     {

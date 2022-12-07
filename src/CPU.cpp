@@ -413,6 +413,11 @@ uint8_t CPU::ioRead(uint16_t addr)
     return addr + 1;
 }
 
+void CPU::ioWrite(uint16_t addr, uint8_t data)
+{
+    return;
+}
+
 /**
  * @brief run: placeholder
  * 

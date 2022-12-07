@@ -24,18 +24,19 @@
 
 // std
 #include <vector>
+#include <memory>
 
 
 
 TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU]") {
     RAM ram{};
     VRAM vram{};
-    Cartridge cart{};
-    Bus* bus;
+    Cartridge cart{"./nestest.nes"};
+    std::unique_ptr<Bus> bus;
     CPU cpu{bus->cbus};
     PPU ppu{};
     CPUDebugger dbg{cpu};
-    bus = new Bus{cpu, ppu, ram, vram, cart};
+    bus = std::make_unique<Bus>(cpu, ppu, ram, vram, cart);
 
     SECTION("ADC (Immediate)") {
         int8_t A = GENERATE(range(0, 255));

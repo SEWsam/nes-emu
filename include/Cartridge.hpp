@@ -11,22 +11,27 @@
 #pragma once
 
 #include "base.hpp"
+#include "Mapper.hpp"
 
 #include <filesystem>
-#include <array>
+#include <vector>
+#include <memory>
 
 namespace fs = std::filesystem;
 
 class Cartridge
 {
 private:
-    std::array<uint8_t, K(4) * 128> prg_rom;
+    std::vector<uint8_t> prgRom;
+    std::unique_ptr<Mapper> mapper;
 public:
 
-    Cartridge();
-    void loadRom(fs::path romPath);
+    Cartridge(fs::path romPath);
 
-    uint8_t read(uint16_t addr);
-    void write(uint16_t addr, uint8_t data);
+    uint8_t cpuRead(uint16_t addr);
+    void cpuWrite(uint16_t addr, uint8_t data);
+
+    uint8_t ppuRead(uint16_t addr);
+    void ppuWrite(uint16_t addr, uint8_t data);
 };
 

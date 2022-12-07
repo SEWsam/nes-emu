@@ -4,9 +4,8 @@
 
 #include <iostream>
 
-NES::NES() : cpu{bus.cbus}, bus{cpu, ppu, ram, vram, cart}
+NES::NES() : cpu{bus.cbus}, bus{cpu, ppu, ram, vram, cart}, cart{"./nestest.nes"}
 {
-    cart.loadRom("./nestest.nes");
     cpu.reset();
     debugger.attach(cpu);
     // TODO: Problem - need to create basic mapper, upper bank not available 
