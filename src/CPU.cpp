@@ -225,7 +225,7 @@ void CPU::genericWrite(uint8_t data)
  */
 void CPU::sPush8(uint8_t val)
 {
-    memWrite(CpuMem::stackBase + SP--, val);
+    memWrite(CpuMemory::stackBase + SP--, val);
 }
 
 /**
@@ -247,7 +247,7 @@ void CPU::sPush16(uint16_t val)
 uint8_t CPU::sPop8()
 {
     ++SP;
-    return memRead(CpuMem::stackBase + SP);
+    return memRead(CpuMemory::stackBase + SP);
 }
 
 /**
@@ -366,7 +366,7 @@ void CPU::reset()
     Y = 0;
     P.raw = 0;
 
-    SP = 0xFF;
+    SP = 0xFD;
     PC = memRead16(0xFFFC);
 }
 
@@ -408,12 +408,12 @@ void CPU::nmi()
  * @brief 
  * @todo Rewrite placeholder code
  */
-uint8_t CPU::ioRead(uint16_t addr)
+uint8_t CPU::cpuRead(uint16_t addr)
 {
     return addr + 1;
 }
 
-void CPU::ioWrite(uint16_t addr, uint8_t data)
+void CPU::cpuWrite(uint16_t addr, uint8_t data)
 {
     return;
 }
@@ -461,7 +461,7 @@ void CPU::execute()
     {
         case ADC: {
             const auto opaddr = getOperandAddr();
-            const auto val = memRead(opaddr);
+            const uint8_t val = memRead(opaddr);
 
             const uint16_t res = static_cast<uint16_t>(A) + static_cast<uint16_t>(val) + static_cast<uint16_t>(P.C);
             P.N = checkNegative(res);
@@ -569,7 +569,7 @@ void CPU::execute()
             sPush8(P.raw);
             P.I = 1;
             P.B = 1;
-            nextPC = memRead16(CpuMem::irqVector);
+            nextPC = memRead16(CpuMemory::irqVector);
             break;
         }
 
@@ -835,7 +835,7 @@ void CPU::execute()
             // op: 00000101 (5 native, 5 emu)
             const auto opaddr = getOperandAddr();
             // ~00000101 = 11111010 (250 native, -6 emu)
-            const auto val = ~(memRead(opaddr));
+            const uint8_t val = ~(memRead(opaddr));
 
             // desired result: A - op - ~carry, using signed emu arithmetic
             // but built in aritmetic ops use native logic
@@ -979,7 +979,7 @@ void CPU::resolvePendingInterrupts()
         sPush8(P.raw);
         P.B = 0;
         P.I = 1;
-        PC = memRead16(CpuMem::nmiVector);
+        PC = memRead16(CpuMemory::nmiVector);
 
         cycles += interruptCycles * 2;
 
@@ -991,7 +991,7 @@ void CPU::resolvePendingInterrupts()
         sPush8(P.raw);
         P.B = 0;
         P.I = 1;
-        PC = memRead16(CpuMem::irqVector);
+        PC = memRead16(CpuMemory::irqVector);
 
         cycles += interruptCycles;
 

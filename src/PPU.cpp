@@ -4,12 +4,25 @@
 
 
 // TODO: impl
-uint8_t PPU::ioRead(uint16_t addr)
+uint8_t PPU::cpuRead(uint16_t addr)
 {
-    return addr - 1;
+    return 0xabcd;
 }
 
 // TODO: impl
-void PPU::ioWrite(uint16_t addr, uint8_t data)
+void PPU::cpuWrite(uint16_t addr, uint8_t data)
 {
+
+}
+
+// TODO: impl
+uint8_t PPU::ppuRead(uint16_t addr)
+{
+    return 0xabcd;
+}
+
+// TODO: impl
+void PPU::ppuWrite(uint16_t addr, uint8_t data)
+{
+
 }

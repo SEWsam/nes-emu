@@ -1,0 +1,15 @@
+[submodule "imgui"]
+	path = imgui
+	url = https://github.com/ocornut/imgui.git
+[submodule "libs/imgui"]
+	path = libs/imgui
+	url = https://github.com/ocornut/imgui.git
+[submodule "libs/ImGuiFileDialog"]
+	path = libs/ImGuiFileDialog
+	url = https://github.com/aiekick/ImGuiFileDialog.git
+[submodule "./libs/ImGuiFileDialog"]
+	branch = Lib_Only
+[submodule "./libs/ImGuiFileDialog/"]
+	branch = Lib_Only
+[submodule "libs/ImGuiFileDialog/"]
+	branch = Lib_Only

@@ -12,36 +12,59 @@ Bus::Bus(CPU& cpu, PPU& ppu, RAM& ram, VRAM& vram, Cartridge& cart): cpu(&cpu), 
 
 uint8_t Bus::CBus::read(uint16_t addr)
 {
-    if (addr >= CpuMem::progRamBase)
+    if (addr >= CpuMemory::expansionRomBase)
     {
-        return bus.cartridge->read(addr);
+        return bus.cartridge->cpuRead(addr);
     }
-    else if (addr >= CpuMem::cpuIoRegistersBase)
+    else if (addr >= CpuMemory::cpuIoRegistersBase)
     {
-        return bus.cpu->ioRead(addr);
+        return bus.cpu->cpuRead(addr);
     }
-    else if (addr >= CpuMem::ppuIoRegistersBase)
+    else if (addr >= CpuMemory::ppuIoRegistersBase)
     {
-        return bus.ppu->ioRead(addr);
+        return bus.ppu->cpuRead(addr);
     }
 
     return bus.cpuRAM->read(addr);
 }
 
+// TODO: Move all mirroring here
 void Bus::CBus::write(uint16_t addr, uint8_t data)
 {
-    if (addr >= CpuMem::progRamBase)
+    if (addr >= CpuMemory::expansionRomBase)
     {
-        bus.cartridge->write(addr, data);
+        bus.cartridge->cpuWrite(addr, data);
     }
-    else if (addr >= CpuMem::cpuIoRegistersBase)
+    else if (addr >= CpuMemory::cpuIoRegistersBase)
     {
-        bus.cpu->ioWrite(addr, data);
+        bus.cpu->cpuWrite(addr, data);
     }
-    else if (addr >= CpuMem::ppuIoRegistersBase)
+    else if (addr >= CpuMemory::ppuIoRegistersBase)
     {
-        bus.ppu->ioWrite(addr, data);
+        bus.ppu->cpuWrite(addr, data);
     }
 
     bus.cpuRAM->write(addr, data);
+}
+
+uint8_t Bus::PBus::read(uint16_t addr)
+{
+    addr %= PpuMemory::ppuMemorySize;
+    if (addr >=PpuMemory::vRamBase)
+    {
+        return bus.ppu->ppuRead(addr);
+    }
+
+    return bus.cartridge->ppuRead(addr);
+}
+
+void Bus::PBus::write(uint16_t addr, uint8_t data)
+{
+    addr %= PpuMemory::ppuMemorySize;
+    if (addr >=PpuMemory::vRamBase)
+    {
+        bus.ppu->ppuWrite(addr, data);
+    }
+
+    bus.cartridge->ppuWrite(addr, data);
 }

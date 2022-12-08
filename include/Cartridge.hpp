@@ -23,6 +23,7 @@ class Cartridge
 {
 private:
     std::vector<uint8_t> prgRom;
+    std::vector<uint8_t> chrRom;
     std::unique_ptr<Mapper> mapper;
 public:
 

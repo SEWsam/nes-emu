@@ -4,24 +4,29 @@ project(NES-EMU VERSION 0.1.0)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++20 -I /usr/local/include/")
 
-include(CTest)
+include_directories(include)
+
 include(src/CMakeLists.txt)
 include(test/CMakeLists.txt)
-find_package(Catch2 REQUIRED)
-find_library(kaitai-runtime libkaitai_struct_cpp_stl_runtime.dylib)
-enable_testing()
-
-
-include_directories(include)
 # TODO: add more robust dependency checking for ksc and kaitai runtime lib
 include(ksy/CMakeLists.txt)
 
-add_library(NES-EMU_CORE ${SOURCES} ${ines-cpp-file})
-add_executable(NES-EMU ${NES-EMU_MAIN})
-target_link_libraries(NES-EMU NES-EMU_CORE ${kaitai-runtime})
+include(CTest)
+find_package(Catch2 REQUIRED)
+find_package(SDL2 REQUIRED)
+include_directories(${SDL2_INCLUDE_DIRS})
+find_library(KAITAI_RUNTIME_LIB libkaitai_struct_cpp_stl_runtime.dylib)
+include(libs/imgui.cmake)
+include_directories(${IMGUI_INCLUDE_DIRS})
 
-add_executable(unit_tests ${TEST-SOURCES})
-target_link_libraries(unit_tests NES-EMU_CORE Catch2::Catch2WithMain ${kaitai-runtime})
+
+
+add_library(NES_EMU_CORE ${SOURCES} ${ines-cpp-file})
+add_executable(NES_EMU ${NES_EMU_MAIN})
+target_link_libraries(NES_EMU NES_EMU_CORE ${KAITAI_RUNTIME_LIB} ${SDL2_LIBRARIES} IMGUI)
+
+add_executable(UNIT_TESTS ${TEST_SOURCES})
+target_link_libraries(UNIT_TESTS NES_EMU_CORE Catch2::Catch2WithMain ${KAITAI_RUNTIME_LIB})
 
 # Boost support
 set(Boost_USE_STATIC_LIBS OFF) 
@@ -31,14 +36,16 @@ find_package(Boost COMPONENTS serialization)
 
 if(Boost_FOUND)
     include_directories(${Boost_INCLUDE_DIRS}) 
-    target_link_libraries(NES-EMU ${Boost_LIBRARIES})
-    target_link_libraries(unit_tests ${Boost_LIBRARIES})
+    target_link_libraries(NES_EMU ${Boost_LIBRARIES})
+    target_link_libraries(UNIT_TESTS ${Boost_LIBRARIES})
 endif()
 
-target_compile_definitions(NES-EMU PUBLIC "$<$<CONFIG:DEBUG>:DEBUG>")
+target_compile_definitions(NES_EMU PUBLIC "$<$<CONFIG:DEBUG>:DEBUG>")
 
+
+enable_testing()
 include(Catch)
-catch_discover_tests(unit_tests)
+catch_discover_tests(UNIT_TESTS)
 
 
 set(CPACK_PROJECT_NAME ${PROJECT_NAME})

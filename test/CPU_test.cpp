@@ -143,7 +143,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         uint8_t praw = GENERATE(range(0, 255));
 
         dbg.debugReset();
-        dbg.memWrite16(CpuMem::irqVector, irqvec);
+        dbg.memWrite16(CpuMemory::irqVector, irqvec);
         dbg.P().raw = praw;
 
         dbg.executeInstruction(0x00);
@@ -428,7 +428,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
     }
 
     SECTION("JMP (Absolute)") {
-        uint16_t addr = GENERATE(range(0x8000, (int)(CpuMem::progRamEnd - 1)));
+        uint16_t addr = GENERATE(range(0x8000, (int)(CpuMemory::progRomEnd - 1)));
 
         dbg.debugReset();
 
@@ -438,7 +438,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
     }
     
     SECTION("JSR (Absolute)") {
-        uint16_t addr = GENERATE(range(0x8000, (int)(CpuMem::progRamEnd - 1)));
+        uint16_t addr = GENERATE(range(0x8000, (int)(CpuMemory::progRomEnd - 1)));
 
         dbg.debugReset();
         auto PC = dbg.PC();
@@ -679,7 +679,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
 
     SECTION("RTI (Implied)") {
         uint8_t P = GENERATE(range(0, 255));
-        uint16_t PC = GENERATE(take(50, random(CpuMem::progRamBase + 2, (int)(CpuMem::progRamEnd - 1))));
+        uint16_t PC = GENERATE(take(50, random(CpuMemory::progRomBase + 2, (int)(CpuMemory::progRomEnd - 1))));
 
         auto prog = program(0x40);
         cpu.load(prog);
@@ -695,7 +695,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
     }
 
     SECTION("RTS (Implied)") {
-        uint16_t PC = GENERATE(take(50, random(CpuMem::progRamBase + 2, (int)(CpuMem::progRamEnd - 1))));
+        uint16_t PC = GENERATE(take(50, random(CpuMemory::progRomBase + 2, (int)(CpuMemory::progRomEnd - 1))));
 
         auto prog = program(0x60);
         cpu.load(prog);

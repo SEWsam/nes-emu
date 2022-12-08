@@ -15,23 +15,28 @@
 #include "PPU.hpp"
 #include "debug/Debugger.hpp"
 
+#include <memory>
+
 class NES
 {
 private:
     RAM ram;
     VRAM vram;
-    Cartridge cart;
+    std::unique_ptr<Cartridge> cart;
     Bus bus;
 
     APU apu;
     CPU cpu;
     PPU ppu;
 
-    CPUDebugger debugger;
 
 public:
-    NES();
+    CPUDebugger debugger;
 
-    bool stop = false;
+    NES();
+    
+    void init();
+    void loadCartridge(fs::path romPath);
+
     void execute();
 };

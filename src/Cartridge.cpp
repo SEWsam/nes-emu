@@ -23,6 +23,9 @@ Cartridge::Cartridge(fs::path romPath)
     auto chrBanks = rom_data.header()->len_chr_rom();
     auto mapper_num = rom_data.header()->mapper();
 
+    prgRom.assign(std::begin(rom_data.prg_rom()), std::end(rom_data.prg_rom()));
+    chrRom.assign(std::begin(rom_data.chr_rom()), std::end(rom_data.chr_rom()));
+
     switch(mapper_num)
     {
         case 0:

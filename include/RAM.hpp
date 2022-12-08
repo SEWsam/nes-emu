@@ -22,11 +22,11 @@ private:
 
     uint16_t mapToMemoryLayout(uint16_t addr)
     {
-        if (addr > CpuMem::internalRamEnd)
+        if (addr > CpuMemory::internalRamEnd)
         {
             throw std::runtime_error("Address out of range (RAM)");
         }
-        return addr % CpuMem::internalRamSize;
+        return addr % CpuMemory::internalRamSize;
     };
 public:
     uint8_t read(uint16_t addr) {return memory[mapToMemoryLayout(addr)];}

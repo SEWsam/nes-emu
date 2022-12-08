@@ -60,7 +60,7 @@ void CPUDebugger::executeInstruction(Byte opcode)
 void CPUDebugger::debugReset()
 {
     checkPtr();
-    cpuPtr->memWrite16(0xFFFC, CpuMem::progRamBase);
+    cpuPtr->memWrite16(0xFFFC, CpuMemory::progRomBase);
     cpuPtr->reset();
 }
 

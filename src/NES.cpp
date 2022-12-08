@@ -4,18 +4,28 @@
 
 #include <iostream>
 
-NES::NES() : cpu{bus.cbus}, bus{cpu, ppu, ram, vram, cart}, cart{"./nestest.nes"}
+NES::NES() : cpu{bus.cbus}, bus{cpu, ppu, ram, vram, *cart}
 {
-    cpu.reset();
-    debugger.attach(cpu);
-    // TODO: Problem - need to create basic mapper, upper bank not available 
-    debugger.PC() = 0xc001;
-    return;
+}
+
+void NES::init()
+{
+    if (cart)
+    {
+        debugger.attach(cpu);
+        cpu.reset();
+        debugger.PC() = 0xc001;
+    }
+    throw std::runtime_error("No Cartridge loaded");
+}
+
+void NES::loadCartridge(fs::path romPath)
+{
+    cart = std::make_unique<Cartridge>(romPath);
+    init();
 }
 
 void NES::execute()
 {
-    std::cout << debugger.disassemble() << '\n';
     cpu.step();
-    //debugger.printRegisters();
 }

@@ -108,8 +108,8 @@ public:
     void irq();
     void nmi();
 
-    uint8_t ioRead(uint16_t addr);
-    void ioWrite(uint16_t addr, uint8_t data);
+    uint8_t cpuRead(uint16_t addr);
+    void cpuWrite(uint16_t addr, uint8_t data);
 
     void run();    
     void step();
