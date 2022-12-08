@@ -24,6 +24,8 @@
 #include <imgui_impl_sdlrenderer.h>
 #include <SDL.h>
 
+#include <ImGuiFileDialog.h>
+
 // std
 #include <vector>
 #include <iostream>
@@ -128,6 +130,8 @@ int main(int, char **)
             {
                 if (ImGui::MenuItem("Open ROM", "CTRL+O"))
                 {
+                    ImGuiFileDialog::Instance()->OpenDialog("ChooseRomFile", "Choose ROM", ".nes", ".");
+
                 }
                 if (ImGui::BeginMenu("Open Recent ROMs"))
                 {
@@ -145,6 +149,16 @@ int main(int, char **)
                 ImGui::EndMenu();
             }
             ImGui::EndMainMenuBar();
+        }
+
+        if (ImGuiFileDialog::Instance()->Display("ChooseRomFile"))
+        {
+            if (ImGuiFileDialog::Instance()->IsOk())
+            {
+                fs::path romPath = ImGuiFileDialog::Instance()->GetFilePathName();
+                nes.loadCartridge(romPath);
+            }
+            ImGuiFileDialog::Instance()->Close();
         }
 
         // 1. Show the big demo window (Most of the sample code is in ImGui::ShowDemoWindow()! You can browse its code to learn more about Dear ImGui!).

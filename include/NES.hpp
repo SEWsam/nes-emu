@@ -22,8 +22,8 @@ class NES
 private:
     RAM ram;
     VRAM vram;
-    std::unique_ptr<Cartridge> cart;
-    Bus bus;
+    std::shared_ptr<Cartridge> cart;
+    std::unique_ptr<Bus> bus;
 
     APU apu;
     CPU cpu;

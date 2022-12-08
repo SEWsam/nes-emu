@@ -5,7 +5,7 @@
 #include <PPU.hpp>
 
 
-Bus::Bus(CPU& cpu, PPU& ppu, RAM& ram, VRAM& vram, Cartridge& cart): cpu(&cpu), ppu(&ppu), cpuRAM(&ram), ppuVRAM(&vram), cartridge(&cart)
+Bus::Bus(CPU& cpu, PPU& ppu, RAM& ram, VRAM& vram, Cartridge* cart): cpu(&cpu), ppu(&ppu), cpuRAM(&ram), ppuVRAM(&vram), cartridge(cart)
 {
     return;
 }

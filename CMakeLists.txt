@@ -17,12 +17,13 @@ find_package(SDL2 REQUIRED)
 include_directories(${SDL2_INCLUDE_DIRS})
 find_library(KAITAI_RUNTIME_LIB libkaitai_struct_cpp_stl_runtime.dylib)
 include(libs/imgui.cmake)
-include_directories(${IMGUI_INCLUDE_DIRS})
+include(libs/ImGuiFileDialog.cmake)
+include_directories(${IMGUI_INCLUDE_DIRS} ${IMGUI_FILEDIALOG_INCLUDE_DIRS})
 
 
 
 add_library(NES_EMU_CORE ${SOURCES} ${ines-cpp-file})
-add_executable(NES_EMU ${NES_EMU_MAIN})
+add_executable(NES_EMU ${NES_EMU_MAIN} ${IMGUI_FILEDIALOG_SOURCE})
 target_link_libraries(NES_EMU NES_EMU_CORE ${KAITAI_RUNTIME_LIB} ${SDL2_LIBRARIES} IMGUI)
 
 add_executable(UNIT_TESTS ${TEST_SOURCES})

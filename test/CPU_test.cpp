@@ -31,12 +31,12 @@
 TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU]") {
     RAM ram{};
     VRAM vram{};
-    Cartridge cart{"./nestest.nes"};
+    std::shared_ptr<Cartridge> cart = std::make_shared<Cartridge>("./nestest.nes");
     std::unique_ptr<Bus> bus;
     CPU cpu{bus->cbus};
     PPU ppu{};
     CPUDebugger dbg{cpu};
-    bus = std::make_unique<Bus>(cpu, ppu, ram, vram, cart);
+    bus = std::make_unique<Bus>(cpu, ppu, ram, vram, cart.get());
 
     SECTION("ADC (Immediate)") {
         int8_t A = GENERATE(range(0, 255));

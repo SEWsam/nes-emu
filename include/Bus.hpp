@@ -15,6 +15,8 @@
 #include "PPUMemory.hpp"
 #include "Cartridge.hpp"
 
+#include <memory>
+
 class CPU;
 class PPU;
 
@@ -32,9 +34,7 @@ private:
     Cartridge* cartridge;
 
 public:
-    Bus(CPU& cpu, PPU& ppu, RAM& ram, VRAM& vram, Cartridge& cart);
-
-    void attach(CPU& cpu, PPU& ppu, RAM& ram, VRAM& vram, Cartridge& cart);
+    Bus(CPU& cpu, PPU& ppu, RAM& ram, VRAM& vram, Cartridge* cart);
 
     class CBus
     {
