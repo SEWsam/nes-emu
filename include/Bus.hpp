@@ -31,28 +31,28 @@ private:
     PPU* ppu;
     RAM* cpuRAM;
     VRAM* ppuVRAM;
-    Cartridge* cartridge;
+    std::shared_ptr<Cartridge> cartridge;
 
 public:
-    Bus(CPU& cpu, PPU& ppu, RAM& ram, VRAM& vram, Cartridge* cart);
+    Bus(CPU& cpu, PPU& ppu, RAM& ram, VRAM& vram, const std::shared_ptr<Cartridge>& cart);
 
     class CBus
     {
         private:
-            Bus& bus;
+            Bus* bus;
         public:
-            CBus(Bus& enclosing) : bus(enclosing) {};
+            CBus(Bus* enclosing) : bus(enclosing) {};
             void write(uint16_t addr, uint8_t data);
             uint8_t read(uint16_t addr);
-    } cbus{*this};
+    } cbus{this};
     class PBus
     {
         private:
-            Bus& bus;
+            Bus* bus;
         public:
-            PBus (Bus& enclosing) : bus(enclosing) {};
+            PBus (Bus* enclosing) : bus(enclosing) {};
             void write(uint16_t addr, uint8_t data);
             uint8_t read(uint16_t addr);
-    } pbus{*this};
+    } pbus{this};
     
 };

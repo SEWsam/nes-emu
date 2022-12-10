@@ -19,15 +19,19 @@ find_library(KAITAI_RUNTIME_LIB libkaitai_struct_cpp_stl_runtime.dylib)
 include(libs/imgui.cmake)
 include(libs/ImGuiFileDialog.cmake)
 include_directories(${IMGUI_INCLUDE_DIRS} ${IMGUI_FILEDIALOG_INCLUDE_DIRS})
+include(libs/loguru.cmake)
+include_directories(${LOGURU_INCLUDE_DIRS})
 
 
 
 add_library(NES_EMU_CORE ${SOURCES} ${ines-cpp-file})
-add_executable(NES_EMU ${NES_EMU_MAIN} ${IMGUI_FILEDIALOG_SOURCE})
-target_link_libraries(NES_EMU NES_EMU_CORE ${KAITAI_RUNTIME_LIB} ${SDL2_LIBRARIES} IMGUI)
+target_link_libraries(NES_EMU_CORE ${KAITAI_RUNTIME_LIB} IMGUI LOGURU)
+
+add_executable(NES_EMU ${NES_EMU_MAIN})
+target_link_libraries(NES_EMU NES_EMU_CORE ${SDL2_LIBRARIES} IMGUI_FILEDIALOG)
 
 add_executable(UNIT_TESTS ${TEST_SOURCES})
-target_link_libraries(UNIT_TESTS NES_EMU_CORE Catch2::Catch2WithMain ${KAITAI_RUNTIME_LIB})
+target_link_libraries(UNIT_TESTS NES_EMU_CORE Catch2::Catch2WithMain)
 
 # Boost support
 set(Boost_USE_STATIC_LIBS OFF) 
@@ -37,8 +41,7 @@ find_package(Boost COMPONENTS serialization)
 
 if(Boost_FOUND)
     include_directories(${Boost_INCLUDE_DIRS}) 
-    target_link_libraries(NES_EMU ${Boost_LIBRARIES})
-    target_link_libraries(UNIT_TESTS ${Boost_LIBRARIES})
+    target_link_libraries(NES_EMU_CORE ${Boost_LIBRARIES})
 endif()
 
 target_compile_definitions(NES_EMU PUBLIC "$<$<CONFIG:DEBUG>:DEBUG>")

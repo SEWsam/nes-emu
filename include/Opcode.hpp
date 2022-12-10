@@ -60,7 +60,7 @@ namespace Instruction {
         TAX, TAY, TSX, TXA, TXS, TYA
     };
 
-    constexpr char* Name[] =
+    static const char* Name[] =
     {
         "ADC", "AND", "ASL",
         "BCC", "BCS", "BEQ", "BIT", "BMI", "BNE", "BPL", "BRK", "BVC", "BVS",

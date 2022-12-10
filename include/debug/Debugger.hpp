@@ -113,5 +113,7 @@ public:
     uint8_t sPop8();
     uint16_t sPop16();
 
+    uint16_t nexPC();
+
     // TODO: once busses are implemented, allow both bus-based "safe" memory writing, and forced "unsafe" writes.
 };

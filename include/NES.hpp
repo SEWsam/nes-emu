@@ -15,7 +15,13 @@
 #include "PPU.hpp"
 #include "debug/Debugger.hpp"
 
+#include "Cartridge.hpp"
+#include "Bus.hpp"
+
 #include <memory>
+#include <filesystem>
+
+namespace fs = std::filesystem;
 
 class NES
 {
@@ -23,7 +29,7 @@ private:
     RAM ram;
     VRAM vram;
     std::shared_ptr<Cartridge> cart;
-    std::unique_ptr<Bus> bus;
+    std::shared_ptr<Bus> bus;
 
     APU apu;
     CPU cpu;
@@ -37,6 +43,8 @@ public:
     
     void init();
     void loadCartridge(fs::path romPath);
+
+    bool isCartridgeLoaded() {return (bool)cart;}
 
     void execute();
 };

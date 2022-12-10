@@ -14,6 +14,8 @@
 #include <base.hpp>
 #include <MemMap.hpp>
 
+#include <loguru.hpp>
+
 // std
 #include <iostream>
 #include <exception>
@@ -360,7 +362,7 @@ uint16_t CPU::getOperandAddr()
  */
 void CPU::reset()
 {
-    // TODO: ROM loading
+    LOG_F(INFO, "CPU Interrupt: RESET");
     A = 0;
     X = 0;
     Y = 0;
@@ -410,11 +412,13 @@ void CPU::nmi()
  */
 uint8_t CPU::cpuRead(uint16_t addr)
 {
+    DLOG_F(INFO, "CPU Read invoked on CPU I/O registers");
     return addr + 1;
 }
 
 void CPU::cpuWrite(uint16_t addr, uint8_t data)
 {
+    DLOG_F(INFO, "CPU Write invoked on CPU I/O registers");
     return;
 }
 
@@ -677,7 +681,7 @@ void CPU::execute()
             const auto opaddr = getOperandAddr();
             const uint8_t op = memRead(opaddr);
             
-            A ^= op;
+            A = A ^ op;
 
             P.Z = checkZero(A);
             P.N = checkNegative(A);
@@ -825,7 +829,7 @@ void CPU::execute()
         }
 
         case RTS: {
-            nextPC = sPop16() - 1;
+            nextPC = sPop16() + 1;
             break;
         }
 

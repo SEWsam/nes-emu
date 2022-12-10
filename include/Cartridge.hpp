@@ -16,6 +16,7 @@
 #include <filesystem>
 #include <vector>
 #include <memory>
+#include <cstdint>
 
 namespace fs = std::filesystem;
 
@@ -28,6 +29,7 @@ private:
 public:
 
     Cartridge(fs::path romPath);
+    ~Cartridge();
 
     uint8_t cpuRead(uint16_t addr);
     void cpuWrite(uint16_t addr, uint8_t data);

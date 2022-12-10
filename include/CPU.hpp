@@ -99,7 +99,7 @@ private:
 public:
     int cycles;
 
-    CPU(Bus::CBus& cbus) : bus(&cbus) {};
+    void attachBus(Bus::CBus& cbus) {bus = &cbus;}
 
     void reset();
     void load(std::vector<uint8_t> prog);

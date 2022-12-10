@@ -13,6 +13,9 @@
 #include <Bus.hpp>
 #include <NES.hpp>
 #include <Cartridge.hpp>
+#include <imgui/Console.hpp>
+#include <imgui/ControlPanel.hpp>
+#include <App.hpp>
 
 #ifndef DEBUG
 #define CPUDEBUGGER_USE_NULL_DEFAULT_CONSOLE
@@ -26,6 +29,8 @@
 
 #include <ImGuiFileDialog.h>
 
+#include <loguru.hpp>
+
 // std
 #include <vector>
 #include <iostream>
@@ -35,9 +40,16 @@
 #error This backend requires SDL 2.0.17+ because of SDL_RenderGeometry() function
 #endif
 
-// Main code
-int main(int, char **)
+void logToConsole(void *user_data, const loguru::Message &message)
 {
+    EmuGUI::Console *console = reinterpret_cast<EmuGUI::Console *>(user_data);
+    console->AddLog("%s%s", message.prefix, message.message);
+}
+
+// Main code
+int main(int argc, char **argv)
+{
+    loguru::init(argc, argv);
     // Setup SDL
     // (Some versions of SDL before <2.0.10 appears to have performance/stalling issues on a minority of Windows systems,
     // depending on whether SDL_INIT_GAMECONTROLLER is enabled or disabled.. updating to the latest version of SDL is recommended!)
@@ -48,8 +60,8 @@ int main(int, char **)
     }
 
     // Setup window
-    SDL_WindowFlags window_flags = (SDL_WindowFlags)(SDL_WINDOW_SHOWN);
-    SDL_Window *window = SDL_CreateWindow("AUGHHH", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 256 * 3, 240 * 3, window_flags);
+    SDL_WindowFlags window_flags = (SDL_WindowFlags)(SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
+    SDL_Window *window = SDL_CreateWindow("AUGHHH", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 640, 480, window_flags);
 
     // Setup SDL_Renderer instance
     SDL_Renderer *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_PRESENTVSYNC | SDL_RENDERER_ACCELERATED);
@@ -95,11 +107,8 @@ int main(int, char **)
     // IM_ASSERT(font != NULL);
 
     // Our state
-    bool show_demo_window = false;
-    bool running = false;
-    ImVec4 clear_color = ImVec4(0.286f, 0.706f, 0.569f, 1.00f);
-
-    NES nes{};
+    App app{};
+    loguru::add_callback("imguiConsole", logToConsole, &app.imguiConsole, loguru::Verbosity_INFO);
 
     // Main loop
     bool done = false;
@@ -124,89 +133,59 @@ int main(int, char **)
         ImGui_ImplSDLRenderer_NewFrame();
         ImGui_ImplSDL2_NewFrame();
         ImGui::NewFrame();
-        if (ImGui::BeginMainMenuBar())
-        {
-            if (ImGui::BeginMenu("File"))
-            {
-                if (ImGui::MenuItem("Open ROM", "CTRL+O"))
-                {
-                    ImGuiFileDialog::Instance()->OpenDialog("ChooseRomFile", "Choose ROM", ".nes", ".");
 
+        {
+            if (ImGui::BeginMainMenuBar())
+            {
+                if (ImGui::BeginMenu("File"))
+                {
+                    if (ImGui::MenuItem("Open ROM", "CTRL+O"))
+                    {
+                        ImGuiFileDialog::Instance()->OpenDialog("ChooseRomFile", "Choose ROM", ".nes", ".");
+                    }
+                    if (ImGui::BeginMenu("Open Recent ROMs"))
+                    {
+                        ImGui::EndMenu();
+                    }
+                    ImGui::Separator();
+                    if (ImGui::MenuItem("Quit", "Alt+F4"))
+                    {
+                        done = true;
+                    }
+                    ImGui::EndMenu();
                 }
-                if (ImGui::BeginMenu("Open Recent ROMs"))
+                if (ImGui::BeginMenu("Edit"))
                 {
                     ImGui::EndMenu();
                 }
-                ImGui::Separator();
-                if (ImGui::MenuItem("Quit", "Alt+F4"))
-                {
-                    done = true;
-                }
-                ImGui::EndMenu();
+                ImGui::EndMainMenuBar();
             }
-            if (ImGui::BeginMenu("Edit"))
+
+            if (ImGuiFileDialog::Instance()->Display("ChooseRomFile"))
             {
-                ImGui::EndMenu();
+                if (ImGuiFileDialog::Instance()->IsOk())
+                {
+                    fs::path romPath = ImGuiFileDialog::Instance()->GetFilePathName();
+                    app.nes.loadCartridge(romPath);
+                }
+                ImGuiFileDialog::Instance()->Close();
             }
-            ImGui::EndMainMenuBar();
         }
 
-        if (ImGuiFileDialog::Instance()->Display("ChooseRomFile"))
         {
-            if (ImGuiFileDialog::Instance()->IsOk())
-            {
-                fs::path romPath = ImGuiFileDialog::Instance()->GetFilePathName();
-                nes.loadCartridge(romPath);
-            }
-            ImGuiFileDialog::Instance()->Close();
+            EmuGUI::ControlPanel(app);
         }
-
-        // 1. Show the big demo window (Most of the sample code is in ImGui::ShowDemoWindow()! You can browse its code to learn more about Dear ImGui!).
-        if (show_demo_window)
-            ImGui::ShowDemoWindow(&show_demo_window);
-
-        // 2. Show a simple window that we create ourselves. We use a Begin/End pair to create a named window.
-        {
-            ImGui::Begin("NES EMU [WIP] - Debug Control Panel"); // Create a window called "Hello, world!" and append into it.
-
-            ImGui::Checkbox("ImGui Demo Window", &show_demo_window); // Edit bools storing our window open/close state
-
-            ImGui::ColorEdit3("Clear Color (Background)", (float *)&clear_color); // Edit 3 floats representing a color
-
-            if(ImGui::Button("Begin execution"))
-            {
-                try
-                {
-                    nes.init();
-                }
-                catch(const std::exception& e)
-                {
-                    ImGui::OpenPopup("init_error");
-                }
-                
-            }
-            if (ImGui::BeginPopupModal("init_error"))
-            {
-                ImGui::Text("NES Init Error. Please load a ROM first.");
-                ImGui::Separator();
-                if (ImGui::Button("OK", ImVec2(120, 0))) { ImGui::CloseCurrentPopup(); }
-                ImGui::EndPopup();
-            }
-            ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
-            ImGui::End();
-        }
-
-
 
         // Rendering
         ImGui::Render();
-        SDL_SetRenderDrawColor(renderer, (Uint8)(clear_color.x * 255), (Uint8)(clear_color.y * 255), (Uint8)(clear_color.z * 255), (Uint8)(clear_color.w * 255));
+        SDL_SetRenderDrawColor(renderer, (Uint8)(app.clear_color.x * 255), (Uint8)(app.clear_color.y * 255), (Uint8)(app.clear_color.z * 255), (Uint8)(app.clear_color.w * 255));
         SDL_RenderClear(renderer);
         ImGui_ImplSDLRenderer_RenderDrawData(ImGui::GetDrawData());
         SDL_RenderPresent(renderer);
     }
 
     // Cleanup
+    loguru::remove_callback("imguiConsole");
     ImGui_ImplSDLRenderer_Shutdown();
     ImGui_ImplSDL2_Shutdown();
     ImGui::DestroyContext();
