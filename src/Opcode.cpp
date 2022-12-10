@@ -13,7 +13,7 @@
 using namespace Instruction;
 
 
-OpcodeTableMap OpcodeTable = {
+OpcodeTable_t OpcodeTable = {
     /* {Byte Code, Opcode {Type name, int len, int cycles, AddressingMode mode}} */
 
     {0x69, {ADC, 2, 2, AddressingMode::Immediate}},

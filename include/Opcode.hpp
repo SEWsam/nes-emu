@@ -91,7 +91,7 @@ struct Opcode
 };
 
 // Type of Opcode table map unordered_map
-using OpcodeTableMap = std::unordered_map<Byte, Opcode>;
+using OpcodeTable_t = std::unordered_map<Byte, Opcode>;
 
 // Global Opcode Table
-extern OpcodeTableMap OpcodeTable;
+extern OpcodeTable_t OpcodeTable;
