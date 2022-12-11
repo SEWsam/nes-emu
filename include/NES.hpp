@@ -41,7 +41,7 @@ public:
 
     NES();
     
-    void init();
+    bool init();
     void loadCartridge(fs::path romPath);
 
     bool isCartridgeLoaded() {return (bool)cart;}

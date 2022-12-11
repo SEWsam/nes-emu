@@ -16,7 +16,6 @@ Bus::Bus(CPU& cpu, PPU& ppu, RAM& ram, VRAM& vram, const std::shared_ptr<Cartrid
 
 uint8_t Bus::CBus::read(uint16_t addr)
 {
-    DLOG_F(INFO, "CPU Bus invoked: READ to address 0x%04x", addr);
     if (addr >= CpuMemory::expansionRomBase)
     {
         return bus->cartridge->cpuRead(addr);
@@ -36,7 +35,6 @@ uint8_t Bus::CBus::read(uint16_t addr)
 // TODO: Move all mirroring here
 void Bus::CBus::write(uint16_t addr, uint8_t data)
 {
-    DLOG_F(INFO, "CPU Bus invoked: WRITE to address 0x%04x, data: 0x%02x", addr, data);
     if (addr >= CpuMemory::expansionRomBase)
     {
         bus->cartridge->cpuWrite(addr, data);
@@ -55,7 +53,6 @@ void Bus::CBus::write(uint16_t addr, uint8_t data)
 
 uint8_t Bus::PBus::read(uint16_t addr)
 {
-    DLOG_F(INFO, "PPU Bus invoked: READ to address 0x%04x", addr);
     addr %= PpuMemory::ppuMemorySize;
     if (addr >=PpuMemory::vRamBase)
     {
@@ -67,7 +64,6 @@ uint8_t Bus::PBus::read(uint16_t addr)
 
 void Bus::PBus::write(uint16_t addr, uint8_t data)
 {
-    DLOG_F(INFO, "PPU Bus invoked: WRITE to address 0x%04x, data: 0x%02x", addr, data);
     addr %= PpuMemory::ppuMemorySize;
     if (addr >=PpuMemory::vRamBase)
     {

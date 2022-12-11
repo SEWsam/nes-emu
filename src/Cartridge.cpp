@@ -58,24 +58,20 @@ Cartridge::~Cartridge()
 
 uint8_t Cartridge::cpuRead(uint16_t addr)
 {
-    DLOG_F(INFO, "CPU Read invoked on Cartrige @0x%x", this);
     return prgRom[mapper->cpuMapRead(addr)];
 }
 
 void Cartridge::cpuWrite(uint16_t addr, uint8_t data)
 {
-    DLOG_F(INFO, "CPU Write invoked on Cartrige @0x%x", this);
     prgRom[mapper->cpuMapWrite(addr)] = data;
 }
 
 uint8_t Cartridge::ppuRead(uint16_t addr)
 {
-    DLOG_F(INFO, "PPU Read invoked on Cartrige @0x%x", this);
     return prgRom[mapper->ppuMapRead(addr)];
 }
 
 void Cartridge::ppuWrite(uint16_t addr, uint8_t data)
 {
-    DLOG_F(INFO, "PPU Write invoked on Cartrige @0x%x", this);
     prgRom[mapper->ppuMapWrite(addr)] = data;
 }

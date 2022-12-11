@@ -31,7 +31,15 @@ void EmuGUI::ControlPanel(App &app)
     ImGui::SameLine();
     if (ImGui::Button("Debug"))
     {
-        app.showingDebugger = true;
+        if (app.nes.init())
+        {
+            app.running = true;
+            app.showingDebugger = true;
+        }
+        else
+        {
+            ImGui::OpenPopup("ROM error");
+        }
     }
     ImGui::SameLine();
     if (ImGui::Button("Start without Debugging"))
@@ -70,6 +78,17 @@ void EmuGUI::ControlPanel(App &app)
     if (ImGui::BeginPopupModal("Not Implemented"))
     {
         ImGui::Text("Unimplemented");
+        ImGui::Separator();
+        if (ImGui::Button("OK", ImVec2(120, 0)))
+        {
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::EndPopup();
+    }
+
+    if (ImGui::BeginPopupModal("ROM error"))
+    {
+        ImGui::Text("Please load a ROM first.");
         ImGui::Separator();
         if (ImGui::Button("OK", ImVec2(120, 0)))
         {

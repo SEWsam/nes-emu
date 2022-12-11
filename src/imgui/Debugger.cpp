@@ -29,6 +29,7 @@ void EmuGUI::Debugger(App& app)
         app.nes.debugger.PC() = app.nes.debugger.nexPC();
         app.step = true;
     }
+    ImGui::SameLine();
     if (ImGui::Button("Stop"))
     {
         app.paused = true;

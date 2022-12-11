@@ -8,26 +8,25 @@
 
 #include <iostream>
 
-NES::NES()
+NES::NES() : ram()
 {
 }
 
-void NES::init()
+bool NES::init()
 {
-    if (cart)
+    if (!cart)
     {
-        bus = std::make_shared<Bus>(cpu, ppu, ram, vram, cart);
-        cpu.attachBus(bus->cbus);
-        debugger.attach(cpu);
-        cpu.reset();
-        debugger.PC() = 0xc000;
-        // problem: gets stuck reading code from outside cartridge
-        LOG_F(INFO, "CPU Initialized!");
+        return false;
     }
-    else
-    {
-        throw std::runtime_error("No Cartridge loaded");
-    }
+
+    bus = std::make_shared<Bus>(cpu, ppu, ram, vram, cart);
+    cpu.attachBus(bus->cbus);
+    debugger.attach(cpu);
+    cpu.reset();
+    debugger.PC() = 0xc000;
+    // problem: gets stuck reading code from outside cartridge
+    LOG_F(INFO, "CPU Initialized!");
+    return true;
 }
 
 void NES::loadCartridge(fs::path romPath)

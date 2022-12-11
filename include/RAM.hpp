@@ -30,7 +30,6 @@ private:
             throw std::runtime_error("Address out of range (RAM)");
         }
         ret = addr % CpuMemory::internalRamSize;
-        LOG_F(INFO, "CPU RAM Read to (mapped) address 0x%04x", ret);
         return ret;
     };
 public:
