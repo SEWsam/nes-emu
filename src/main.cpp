@@ -174,6 +174,11 @@ int main(int argc, char **argv)
 
         {
             EmuGUI::ControlPanel(app);
+
+            if (app.step)
+            {
+                app.step = false;
+            }
         }
 
         // Rendering

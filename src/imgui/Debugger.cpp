@@ -21,12 +21,25 @@ void EmuGUI::Debugger(App& app)
     ImGui::SameLine();
     ImGui::BeginDisabled(!(app.paused));
     if (ImGui::Button("Step"))
+    {
         app.step = true;
+        app.nes.debugger.sPush8(0xaa);
+    }
     ImGui::EndDisabled();
     ImGui::SameLine();
     if (ImGui::Button("Skip"))
     {
-        app.nes.debugger.PC() = app.nes.debugger.nexPC();
+        // app.nes.debugger.PC() = app.nes.debugger.nexPC();
+
+        app.nes.debugger.sPush8(0xff);
+        app.step = true;
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("test"))
+    {
+        // app.nes.debugger.PC() = app.nes.debugger.nexPC();
+
+        app.nes.debugger.sPop8();
         app.step = true;
     }
     ImGui::SameLine();

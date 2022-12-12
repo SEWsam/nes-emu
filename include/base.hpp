@@ -50,6 +50,12 @@ constexpr size_t M(size_t n) {return n*1024*1024;}
 template <typename T>
 constexpr bool nth_bit(T num, int pos) { return (num >> pos) & 1;}
 
+template <typename T>
+constexpr T set_bit(const T num, int pos, bool bit) {return num ^ ((!bit) ^ num) & (1UL << pos);}
+
+template <typename T>
+constexpr void set_bit_mut(T& num, int pos, bool bit) {num ^= (((int)!bit) ^ num) & (1UL << pos);}
+
 /**
  * @brief Null std::ostream implementation
  * 
