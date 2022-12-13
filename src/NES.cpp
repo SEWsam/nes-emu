@@ -1,21 +1,21 @@
 #include <NES.hpp>
 
-#include <debug/Debugger.hpp>
-#include <Cartridge.hpp>
 #include <Bus.hpp>
-
-#include <loguru.hpp>
+#include <Cartridge.hpp>
+#include <debug/Debugger.hpp>
 
 #include <iostream>
 
-NES::NES() : ram()
+#include <loguru.hpp>
+
+NES::NES()
+    : ram()
 {
 }
 
 bool NES::init()
 {
-    if (!cart)
-    {
+    if (!cart) {
         return false;
     }
 
