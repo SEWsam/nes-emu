@@ -10,17 +10,17 @@ void EmuGUI::Debugger(App& app)
     static bool showDisassembly = false;
 
     ImGui::Begin("Debugger", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
-    if (app.paused) {
+    if (app.isPaused) {
         if (ImGui::Button("Resume"))
-            app.paused = false;
+            app.isPaused = false;
     } else {
         if (ImGui::Button("Pause"))
-            app.paused = true;
+            app.isPaused = true;
     }
     ImGui::SameLine();
-    ImGui::BeginDisabled(!(app.paused));
+    ImGui::BeginDisabled(!(app.isPaused));
     if (ImGui::Button("Step")) {
-        app.step = true;
+        app.stepPending = true;
         app.nes.debugger.sPush8(0xaa);
     }
     ImGui::EndDisabled();
@@ -29,19 +29,19 @@ void EmuGUI::Debugger(App& app)
         // app.nes.debugger.PC() = app.nes.debugger.nexPC();
 
         app.nes.debugger.sPush8(0xff);
-        app.step = true;
+        app.stepPending = true;
     }
     ImGui::SameLine();
     if (ImGui::Button("test")) {
         // app.nes.debugger.PC() = app.nes.debugger.nexPC();
 
         app.nes.debugger.sPop8();
-        app.step = true;
+        app.stepPending = true;
     }
     ImGui::SameLine();
     if (ImGui::Button("Stop")) {
-        app.paused = true;
-        app.running = false;
+        app.isPaused = true;
+        app.isRunning = false;
         app.showingDebugger = false;
     }
     // TODO: stop and show status

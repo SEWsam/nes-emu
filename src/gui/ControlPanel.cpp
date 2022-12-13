@@ -28,7 +28,7 @@ void EmuGUI::ControlPanel(App& app)
     ImGui::SameLine();
     if (ImGui::Button("Debug")) {
         if (app.nes.init()) {
-            app.running = true;
+            app.isRunning = true;
             app.showingDebugger = true;
         } else {
             ImGui::OpenPopup("ROM error");

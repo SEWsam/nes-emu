@@ -57,17 +57,17 @@ void EmuGUI::RegisterViewWindow(App& app, bool* p_open)
     static bool pokePending = false;
 
     // Leaving paused state
-    if (wasPausedLastFrame && !app.paused) {
+    if (wasPausedLastFrame && !app.isPaused) {
         wasPausedLastFrame = false;
     }
 
     // If entering paused state THIS FRAME, trigger a refresh of views
-    if (!wasPausedLastFrame && app.paused) {
+    if (!wasPausedLastFrame && app.isPaused) {
         refreshPending = true;
     }
 
     // TODO: make step resume and re-pause
-    if (app.step) {
+    if (app.stepPending) {
         refreshPending = true;
     }
 
@@ -131,7 +131,7 @@ void EmuGUI::RegisterViewWindow(App& app, bool* p_open)
     // Registers group
     ImGui::BeginGroup();
     ImGui::Text("Registers");
-    ImGui::BeginDisabled(!(app.running && app.paused));
+    ImGui::BeginDisabled(!(app.isRunning && app.isPaused));
 
     // PC (FFFF)
     ImGui::PushItemWidth(50);
@@ -193,7 +193,7 @@ void EmuGUI::RegisterViewWindow(App& app, bool* p_open)
     ImGui::BeginGroup();
     ImGui::Text("Stack");
 
-    ImGui::BeginDisabled(!(app.running && app.paused));
+    ImGui::BeginDisabled(!(app.isRunning && app.isPaused));
     if (ImGui::Button("Edit")) {
         ImGui::OpenPopup("Edit stack value");
     }
@@ -232,7 +232,7 @@ void EmuGUI::RegisterViewWindow(App& app, bool* p_open)
     ImGui::Separator();
 
     // Poking values
-    ImGui::BeginDisabled(!(app.running && app.paused && pokeStaged));
+    ImGui::BeginDisabled(!(app.isRunning && app.isPaused && pokeStaged));
     if (ImGui::Button("Poke")) {
         pokePending = true;
     }

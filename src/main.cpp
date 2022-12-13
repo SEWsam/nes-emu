@@ -175,9 +175,9 @@ int main(int argc, char **argv)
         {
             EmuGUI::ControlPanel(app);
 
-            if (app.step)
+            if (app.stepPending)
             {
-                app.step = false;
+                app.stepPending = false;
             }
         }
 

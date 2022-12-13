@@ -16,7 +16,7 @@ struct App {
     bool showingDebugger = false;
 
     // app status
-    bool running = false;
-    bool paused = true;
-    bool step = false;
+    bool isRunning = false;
+    bool isPaused = true;
+    bool stepPending = false;
 };
