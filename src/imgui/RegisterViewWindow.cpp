@@ -189,18 +189,19 @@ void EmuGUI::RegisterViewWindow(App &app, bool *p_open)
         ImGui::TableHeadersRow();
 
         ImGui::TableNextRow();
+        int n = 7;
         for (int i = 0; i < 8; i++)
         {
             ImGui::TableSetColumnIndex(i);
             char name[2];
-            snprintf(name, 2, "%i", (int)nth_bit(P.raw, i));
+            snprintf(name, 2, "%i", (int)nth_bit(P.raw, n));
             ImGui::PushID(i);
             if (ImGui::Button(name))
             {
-                set_bit_mut(P.raw, i, !(nth_bit(P.raw, i)));
+                set_bit_mut(P.raw, n, !(nth_bit(P.raw, n)));
             }
             ImGui::PopID();
-
+            n--;
         }
         ImGui::EndTable();
     }
@@ -208,6 +209,8 @@ void EmuGUI::RegisterViewWindow(App &app, bool *p_open)
     ImGui::EndDisabled();
     ImGui::EndGroup();
 
+    ImGui::SameLine();
+    ImGui::Dummy(ImVec2(25.0f, 0.0f));
     ImGui::SameLine();
 
     // Stack group

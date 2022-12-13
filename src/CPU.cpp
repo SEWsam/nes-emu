@@ -366,7 +366,8 @@ void CPU::reset()
     A = 0;
     X = 0;
     Y = 0;
-    P.raw = 0;
+    P.raw = 0x30;
+    LOG_F(INFO, "CPU state: %02x", P.raw);
 
     SP = 0xFD;
     PC = memRead16(0xFFFC);

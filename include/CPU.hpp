@@ -27,10 +27,10 @@
 using CPUFlags = union {
         struct 
         {
-            // Carry
-            bool C : 1;
             // Zero
             bool Z : 1;
+            // Carry
+            bool C : 1;
             // Interrupt Disable
             bool I : 1;
             // Decimal Mode
