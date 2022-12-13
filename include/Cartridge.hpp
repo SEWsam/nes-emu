@@ -4,30 +4,28 @@
  * @brief Cartridge system wrapping program ROM.
  * @version 0.1
  * @date 2022-11-03
- * 
+ *
  * @copyright Copyright (c) 2022
- * 
+ *
  */
 #pragma once
 
-#include "base.hpp"
 #include "Mapper.hpp"
+#include "base.hpp"
 
-#include <filesystem>
-#include <vector>
-#include <memory>
 #include <cstdint>
+#include <filesystem>
+#include <memory>
+#include <vector>
 
-namespace fs = std::filesystem;
 
-class Cartridge
-{
+class Cartridge {
 private:
     std::vector<uint8_t> prgRom;
     std::vector<uint8_t> chrRom;
     std::unique_ptr<Mapper> mapper;
-public:
 
+public:
     Cartridge(fs::path romPath);
     ~Cartridge();
 
@@ -37,4 +35,3 @@ public:
     uint8_t ppuRead(uint16_t addr);
     void ppuWrite(uint16_t addr, uint8_t data);
 };
-

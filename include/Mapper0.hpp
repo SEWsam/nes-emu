@@ -3,8 +3,7 @@
 
 #include <cstdint>
 
-class Mapper0 : public Mapper
-{
+class Mapper0 final : public Mapper {
 public:
     Mapper0(uint8_t prgRomBanks, uint8_t chrRomBanks);
     virtual ~Mapper0();

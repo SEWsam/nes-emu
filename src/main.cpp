@@ -13,8 +13,8 @@
 #include <Bus.hpp>
 #include <NES.hpp>
 #include <Cartridge.hpp>
-#include <imgui/Console.hpp>
-#include <imgui/ControlPanel.hpp>
+#include <gui/Console.hpp>
+#include <gui/ControlPanel.hpp>
 #include <App.hpp>
 
 #ifndef DEBUG
@@ -175,9 +175,9 @@ int main(int argc, char **argv)
         {
             EmuGUI::ControlPanel(app);
 
-            if (app.step)
+            if (app.stepPending)
             {
-                app.step = false;
+                app.stepPending = false;
             }
         }
 

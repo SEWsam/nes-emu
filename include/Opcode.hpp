@@ -4,26 +4,24 @@
  * @brief Utility types used for opcode/instruction and addressing mode lookup
  * @version 0.1
  * @date 2022-10-05
- * 
+ *
  * @copyright Copyright (c) 2022
- * 
+ *
  */
 #pragma once
 
+#include "base.hpp"
+
 #include <iostream>
 #include <unordered_map>
-#include <cstddef>
 
-// single byte type alias
-using Byte = unsigned char;
 
 
 /**
  * @brief Addressing mode identifiers for matching
- * 
+ *
  */
-enum class AddressingMode
-{
+enum class AddressingMode {
     Immediate,
     ZeroPage,
     ZeroPage_X,
@@ -90,8 +88,11 @@ struct Opcode
     AddressingMode mode;
 };
 
-// Type of Opcode table map unordered_map
+
+
+namespace {
 using OpcodeTable_t = std::unordered_map<Byte, Opcode>;
+}
 
 // Global Opcode Table
 extern OpcodeTable_t OpcodeTable;

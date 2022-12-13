@@ -1,5 +1,7 @@
-#include <imgui/Debugger.hpp>
-#include <imgui/RegisterViewWindow.hpp>
+#include <gui/Debugger.hpp>
+#include <gui/RegisterViewWindow.hpp>
+
+#include <imgui.h>
 
 void EmuGUI::Debugger(App& app)
 {
@@ -8,66 +10,56 @@ void EmuGUI::Debugger(App& app)
     static bool showDisassembly = false;
 
     ImGui::Begin("Debugger", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
-    if (app.paused)
-    {
+    if (app.isPaused) {
         if (ImGui::Button("Resume"))
-            app.paused = false;
-    }
-    else
-    {
+            app.isPaused = false;
+    } else {
         if (ImGui::Button("Pause"))
-            app.paused = true;
+            app.isPaused = true;
     }
     ImGui::SameLine();
-    ImGui::BeginDisabled(!(app.paused));
-    if (ImGui::Button("Step"))
-    {
-        app.step = true;
+    ImGui::BeginDisabled(!(app.isPaused));
+    if (ImGui::Button("Step")) {
+        app.stepPending = true;
         app.nes.debugger.sPush8(0xaa);
     }
     ImGui::EndDisabled();
     ImGui::SameLine();
-    if (ImGui::Button("Skip"))
-    {
+    if (ImGui::Button("Skip")) {
         // app.nes.debugger.PC() = app.nes.debugger.nexPC();
 
         app.nes.debugger.sPush8(0xff);
-        app.step = true;
+        app.stepPending = true;
     }
     ImGui::SameLine();
-    if (ImGui::Button("test"))
-    {
+    if (ImGui::Button("test")) {
         // app.nes.debugger.PC() = app.nes.debugger.nexPC();
 
         app.nes.debugger.sPop8();
-        app.step = true;
+        app.stepPending = true;
     }
     ImGui::SameLine();
-    if (ImGui::Button("Stop"))
-    {
-        app.paused = true;
-        app.running = false;
+    if (ImGui::Button("Stop")) {
+        app.isPaused = true;
+        app.isRunning = false;
         app.showingDebugger = false;
     }
     // TODO: stop and show status
-    if (ImGui::CollapsingHeader("Tools"))
-    {
+    if (ImGui::CollapsingHeader("Tools")) {
         ImGui::Checkbox("Show Memory View", &showMemoryView);
         ImGui::Checkbox("Show Registers", &showRegisters);
         ImGui::Checkbox("Show Disassembly", &showDisassembly);
     }
 
-
     // Child Debugger Windows
     // if (showMemoryView)
     //     MemoryViewWindow(app, &showMemoryView);
-    
+
     if (showRegisters)
         RegisterViewWindow(app, &showRegisters);
-    
+
     // if (showDisassembly)
     //     DisassemblyWindow(app, &showDisassembly);
-    
-    ImGui::End();
 
+    ImGui::End();
 }
