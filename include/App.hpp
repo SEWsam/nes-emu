@@ -1,10 +1,10 @@
 #pragma once
 #include "NES.hpp"
-#include <imgui.h>
-#include "imgui/Console.hpp"
+#include "gui/Console.hpp"
 
-struct App
-{
+#include <imgui.h>
+
+struct App {
     // app objects
     EmuGUI::Console imguiConsole;
     NES nes;
@@ -19,5 +19,4 @@ struct App
     bool running = false;
     bool paused = true;
     bool step = false;
-
 };

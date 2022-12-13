@@ -1,11 +1,10 @@
 #include <gui/ControlPanel.hpp>
 #include <gui/Debugger.hpp>
 
-#include<imgui.h>
-
+#include <imgui.h>
 
 // TODO: might implement "App" state struct for passing info between widgets, windows, and emulator
-void EmuGUI::ControlPanel(App &app)
+void EmuGUI::ControlPanel(App& app)
 {
     static bool showFps = false;
     static bool showCycleTime = false;
@@ -16,34 +15,27 @@ void EmuGUI::ControlPanel(App &app)
     ImGui::Begin("NES EMU [WIP] - Dev Control Panel");
     ImGui::Text("GUI Dev");
     ImGui::Checkbox("ImGui Demo Window", &showDemoWindow); // Edit bools storing our window open/close state
-    if (ImGui::Button("Style Editor"))
-    {
+    if (ImGui::Button("Style Editor")) {
         showStyleEditor = true;
     }
-    ImGui::ColorEdit3("Background Color", (float *)&app.clear_color); // Edit 3 floats representing a color
+    ImGui::ColorEdit3("Background Color", (float*)&app.clear_color); // Edit 3 floats representing a color
     ImGui::Separator();
     ImGui::Text("Emulator");
-    if (ImGui::Button("Reset"))
-    {
+    if (ImGui::Button("Reset")) {
         // TODO: catch errors
         ImGui::OpenPopup("Not Implemented");
     }
     ImGui::SameLine();
-    if (ImGui::Button("Debug"))
-    {
-        if (app.nes.init())
-        {
+    if (ImGui::Button("Debug")) {
+        if (app.nes.init()) {
             app.running = true;
-            app.showing_debugger = true;
-        }
-        else
-        {
+            app.showingDebugger = true;
+        } else {
             ImGui::OpenPopup("ROM error");
         }
     }
     ImGui::SameLine();
-    if (ImGui::Button("Start without Debugging"))
-    {
+    if (ImGui::Button("Start without Debugging")) {
         // TODO: impl
         ImGui::OpenPopup("Not Implemented");
     }
@@ -56,44 +48,36 @@ void EmuGUI::ControlPanel(App &app)
     ImGui::Text("General");
     ImGui::Checkbox("Show Console", &showConsole);
     ImGui::TextDisabled("More coming soon...");
-    
 
     // Child Windows
-    if (app.showing_debugger)
+    if (app.showingDebugger)
         EmuGUI::Debugger(app);
 
     if (showDemoWindow)
         ImGui::ShowDemoWindow(&showDemoWindow);
 
     if (showConsole)
-        app.imgui_console.Draw("Console", &showConsole);
+        app.imguiConsole.Draw("Console", &showConsole);
 
-    if (showStyleEditor)
-    {
+    if (showStyleEditor) {
         ImGui::Begin("ImGui Style Editor", &showStyleEditor);
         ImGui::ShowStyleEditor();
         ImGui::End();
     }
 
-    if (ImGui::BeginPopupModal("Not Implemented"))
-    {
+    if (ImGui::BeginPopupModal("Not Implemented")) {
         ImGui::Text("Unimplemented");
         ImGui::Separator();
         if (ImGui::Button("OK", ImVec2(120, 0)))
-        {
             ImGui::CloseCurrentPopup();
-        }
         ImGui::EndPopup();
     }
 
-    if (ImGui::BeginPopupModal("ROM error"))
-    {
+    if (ImGui::BeginPopupModal("ROM error")) {
         ImGui::Text("Please load a ROM first.");
         ImGui::Separator();
         if (ImGui::Button("OK", ImVec2(120, 0)))
-        {
             ImGui::CloseCurrentPopup();
-        }
         ImGui::EndPopup();
     }
 

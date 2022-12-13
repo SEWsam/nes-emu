@@ -4,27 +4,25 @@
  * @brief Root NES system
  * @version 0.1
  * @date 2022-11-04
- * 
+ *
  * @copyright Copyright (c) 2022
- * 
+ *
  */
 #pragma once
 
-#include "CPU.hpp"
 #include "APU.hpp"
+#include "Bus.hpp"
+#include "CPU.hpp"
+#include "Cartridge.hpp"
 #include "PPU.hpp"
 #include "debug/Debugger.hpp"
 
-#include "Cartridge.hpp"
-#include "Bus.hpp"
-
-#include <memory>
 #include <filesystem>
+#include <memory>
 
 namespace fs = std::filesystem;
 
-class NES
-{
+class NES {
 private:
     RAM ram;
     VRAM vram;
@@ -35,16 +33,15 @@ private:
     CPU cpu;
     PPU ppu;
 
-
 public:
     CPUDebugger debugger;
 
     NES();
-    
+
     bool init();
     void loadCartridge(fs::path romPath);
 
-    bool isCartridgeLoaded() {return (bool)cart;}
+    bool isCartridgeLoaded() { return (bool)cart; }
 
     void execute();
 };

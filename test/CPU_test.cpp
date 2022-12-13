@@ -47,7 +47,6 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         int8_t res = A + val + nth_bit(C, 0);
 
         auto prog = program(0x69, (uint8_t)val);
-        cpu.load(prog);
         cpu.reset();
 
         dbg.A() = (uint8_t)A;
@@ -66,7 +65,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
 
         // setup
         auto prog = program(0x29, operand);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.A() = A;
@@ -84,7 +83,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
 
         // setup
         auto prog = program(0x0a);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.A() = A;
@@ -114,7 +113,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         auto A_mask = GENERATE(take(1, random(1, 255)));
 
         auto prog = program(0x24, addr);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.memWrite(addr, val);
@@ -164,7 +163,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
 
     SECTION("CLC (Implied)") {
         auto prog = program(0x18);
-        cpu.load(prog);
+        
         cpu.reset();
         cpu.step();
 
@@ -173,7 +172,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
     
     SECTION("CLD (Implied)") {
         auto prog = program(0x18);
-        cpu.load(prog);
+        
         cpu.reset();
         cpu.step();
 
@@ -182,7 +181,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
 
     SECTION("CLI (Implied)") {
         auto prog = program(0x58);
-        cpu.load(prog);
+        
         cpu.reset();
         cpu.step();
 
@@ -191,7 +190,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
 
     SECTION("CLV (Implied)") {
         auto prog = program(0xb8);
-        cpu.load(prog);
+        
         cpu.reset();
         cpu.step();
 
@@ -205,7 +204,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         const uint8_t res = A - val;
 
         auto prog = program(0xc9, val);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.A() = A;
@@ -233,7 +232,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         const uint8_t res = X - val;
 
         auto prog = program(0xe0, val);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.X() = X;
@@ -261,7 +260,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         const uint8_t res = Y - val;
 
         auto prog = program(0xc0, val);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.Y() = Y;
@@ -289,7 +288,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         const uint8_t res = val - 1;
 
         auto prog = program(0xc6, addr);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.memWrite(addr, val);
@@ -312,7 +311,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         uint8_t X = GENERATE(range(0, 255));
 
         auto prog = program(0xca);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.X() = X;
@@ -335,7 +334,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         uint8_t Y = GENERATE(range(0, 255));
 
         auto prog = program(0x88);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.Y() = Y;
@@ -359,7 +358,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         uint8_t val = GENERATE(range(0, 255));
         
         auto prog = program(0x49, val);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.A() = A;
@@ -373,7 +372,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         uint8_t val = GENERATE(range(0, 255));
 
         // auto prog = program(0xe6, 0x0001);
-        // cpu.load(prog);
+        // 
         // cpu.reset();
         dbg.debugReset();
 
@@ -554,7 +553,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         uint8_t A = GENERATE(range(0, 255));
 
         auto prog = program(0x48);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.A() = A;
@@ -568,7 +567,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         uint8_t P = GENERATE(range(0, 255));
 
         auto prog = program(0x08);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.P().raw = P;
@@ -582,7 +581,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         uint8_t val = GENERATE(range(0, 255));
 
         auto prog = program(0x68);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.sPush8(val);
@@ -605,7 +604,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         uint8_t val = GENERATE(range(0, 255));
 
         auto prog = program(0x28);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.sPush8(val);
@@ -629,7 +628,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         uint8_t bit7 = nth_bit(A, 7);
 
         auto prog = program(0x2a);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.A() = A;
@@ -657,7 +656,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         uint8_t bit0 = nth_bit(A, 0);
 
         auto prog = program(0x6a);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.A() = A;
@@ -683,7 +682,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         uint16_t PC = GENERATE(take(50, random(CpuMemory::progRomBase + 2, (int)(CpuMemory::progRomEnd - 1))));
 
         auto prog = program(0x40);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.sPush16(PC);
@@ -699,7 +698,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         uint16_t PC = GENERATE(take(50, random(CpuMemory::progRomBase + 2, (int)(CpuMemory::progRomEnd - 1))));
 
         auto prog = program(0x60);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.sPush16(PC);
@@ -717,7 +716,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         int8_t res = A - val - nth_bit(~C, 0);
 
         auto prog = program(0xe9, (uint8_t)val);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.A() = (uint8_t)A;
@@ -730,7 +729,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
 
     SECTION("SEC (Implied)") {
         auto prog = program(0x38);
-        cpu.load(prog);
+        
         cpu.reset();
         cpu.step();
         REQUIRE(dbg.P().C == 1);
@@ -738,7 +737,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
 
     SECTION("SED (Implied)") {
         auto prog = program(0xf8);
-        cpu.load(prog);
+        
         cpu.reset();
         cpu.step();
         REQUIRE(dbg.P().D == 1);
@@ -746,7 +745,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
 
     SECTION("SEI (Implied)") {
         auto prog = program(0x78);
-        cpu.load(prog);
+        
         cpu.reset();
         cpu.step();
         REQUIRE(dbg.P().I == 1);
@@ -757,7 +756,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         auto A = GENERATE(range(0, 255));
 
         auto prog = program(0x85, addr);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.A() = A;
@@ -772,7 +771,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         auto X = GENERATE(range(0, 255));
 
         auto prog = program(0x86, addr);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.X() = X;
@@ -787,7 +786,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         auto Y = GENERATE(range(0, 255));
 
         auto prog = program(0x84, addr);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.Y() = Y;
@@ -801,7 +800,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         auto A = GENERATE(range(0, 255));
 
         auto prog = program(0xaa);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.A() = A;
@@ -825,7 +824,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         auto A = GENERATE(range(0, 255));
 
         auto prog = program(0xa8);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.A() = A;
@@ -848,7 +847,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         auto SP = GENERATE(range(0x00, 0xff));
 
         auto prog = program(0xba);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.SP() = SP;
@@ -871,7 +870,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         auto X = GENERATE(range(0, 255));
         
         auto prog = program(0x8a);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.X() = X;
@@ -894,7 +893,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         auto X = GENERATE(range(0, 255));
 
         auto prog = program(0x9a);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.X() = X;
@@ -908,7 +907,7 @@ TEST_CASE("The emulated CPU generates valid results for each instruction", "[CPU
         auto Y = GENERATE(range(0, 255));
 
         auto prog = program(0x98);
-        cpu.load(prog);
+        
         cpu.reset();
 
         dbg.Y() = Y;

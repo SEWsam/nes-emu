@@ -5,54 +5,51 @@
  * @remark CPUFlags union type alias may be misidentified as an error by linting
  * @version 0.1
  * @date 2022-10-05
- * 
+ *
  * @copyright Copyright (c) 2022
- * 
+ *
  */
 #pragma once
 
-#include "Opcode.hpp"
-#include "RAM.hpp"
 #include "Bus.hpp"
+#include "Opcode.hpp"
 
-// std
+#include <array>
 #include <cstdint>
 #include <limits>
-#include <array>
 
 /**
  * @brief Union type alias for representing CPU state flags as a single 8-bit value in memory
- * 
+ *
  */
 using CPUFlags = union {
-        struct 
-        {
-            // Zero
-            bool Z : 1;
-            // Carry
-            bool C : 1;
-            // Interrupt Disable
-            bool I : 1;
-            // Decimal Mode
-            bool D : 1;
-            // Break command
-            bool B : 1;
-            // nop
-            bool _ : 1;
-            // Overflow
-            bool V : 1;
-            // Negative
-            bool N : 1;
-        };
-        uint8_t raw;
+    struct
+    {
+        // Zero
+        bool Z : 1;
+        // Carry
+        bool C : 1;
+        // Interrupt Disable
+        bool I : 1;
+        // Decimal Mode
+        bool D : 1;
+        // Break command
+        bool B : 1;
+        // nop
+        bool _ : 1;
+        // Overflow
+        bool V : 1;
+        // Negative
+        bool N : 1;
+    };
+    uint8_t raw;
 };
 
 /**
  * @brief Main CPU class, emulating 6502 behavior
- * 
+ *
  */
-class CPU
-{
+class CPU {
 private:
     // Registers
     uint16_t PC;
@@ -73,7 +70,6 @@ private:
 
     bool operandReadCrossedPage = false;
 
-
     uint8_t memRead(uint16_t addr);
     uint16_t memRead16(uint16_t addr);
     void memWrite(uint16_t addr, uint8_t data);
@@ -90,7 +86,6 @@ private:
 
     uint16_t getOperandAddr();
 
-
     void execute();
     void resolvePendingInterrupts();
 
@@ -99,21 +94,14 @@ private:
 public:
     int cycles;
 
-    void attachBus(Bus::CBus& cbus) {bus = &cbus;}
-
     void reset();
-    void load(std::vector<uint8_t> prog);
-    void loadRun(std::vector<uint8_t> prog);
-
     void irq();
     void nmi();
+
+    void attachBus(Bus::CBus& cbus) { bus = &cbus; }
 
     uint8_t cpuRead(uint16_t addr);
     void cpuWrite(uint16_t addr, uint8_t data);
 
-    void run();    
     void step();
-
-
-
 };

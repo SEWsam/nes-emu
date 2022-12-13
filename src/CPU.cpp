@@ -108,11 +108,6 @@ namespace {
 }
 
 
-void CPU::load(std::vector<uint8_t> prog)
-{
-    return;
-}
-
 /**
  * @brief Read 8-bit value at an address in the emulated CPU's memory array
  * 
@@ -376,17 +371,6 @@ void CPU::reset()
 
 
 /**
- * @brief Load program code from vector and start execution
- * 
- * @param prog vector containing program code as 8-bit values
- */
-void CPU::loadRun(std::vector<uint8_t> prog)
-{
-    reset();
-    run();
-}
-
-/**
  * @brief Trigger maskable Interrupt Request if interrupts enabled.
  * 
  */
@@ -423,14 +407,7 @@ void CPU::cpuWrite(uint16_t addr, uint8_t data)
     return;
 }
 
-/**
- * @brief run: placeholder
- * 
- */
-void CPU::run()
-{
-    return;
-}
+
 
 /**
  * @brief proceed to executing the next instruction

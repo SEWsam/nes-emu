@@ -4,19 +4,23 @@
  * @brief Utility/helper functions for this project
  * @version 0.1
  * @date 2022-10-05
- * 
+ *
  * @copyright Copyright (c) 2022
- * 
+ *
  */
 #pragma once
 
-#include <iostream>
-#include <cstdint>
 #include <concepts>
+#include <cstdint>
+#include <iostream>
+
+namespace fs = std::filesystem;
+
+using Byte = unsigned char;
 
 /**
  * @brief Concept constraining type to numeric type (integral or floating point)
- * 
+ *
  * @tparam T input type
  */
 template <typename T>
@@ -24,23 +28,23 @@ concept Numeric = std::integral<T> or std::floating_point<T>;
 
 /**
  * @brief Expands to size of n KB in bytes
- * 
+ *
  * @param n num KB to get in bytes
  * @return constexpr size_t n KB in bytes
  */
-constexpr size_t K(size_t n) {return n*1024;}
+constexpr size_t K(size_t n) { return n * 1024; }
 
 /**
  * @brief Expands to size of n MB in bytes
- * 
+ *
  * @param n num MB to get in bytes
  * @return constexpr size_t n MB in bytes
  */
-constexpr size_t M(size_t n) {return n*1024*1024;}
+constexpr size_t M(size_t n) { return n * 1024 * 1024; }
 
 /**
  * @brief Get value of bit at nth position in a number
- * 
+ *
  * @tparam T type of number/data
  * @param num number or data to get nth bit from
  * @param pos nth bit position
@@ -48,32 +52,33 @@ constexpr size_t M(size_t n) {return n*1024*1024;}
  * @return false if bit is 0
  */
 template <typename T>
-constexpr bool nth_bit(T num, int pos) { return (num >> pos) & 1;}
+constexpr bool nth_bit(T num, int pos) { return (num >> pos) & 1; }
 
 template <typename T>
-constexpr T set_bit(const T num, int pos, bool bit) {return num ^ (-((uint8_t)bit) ^ num) & (1UL << pos);}
+constexpr T set_bit(const T num, int pos, bool bit) { return num ^ (-((uint8_t)bit) ^ num) & (1UL << pos); }
 
 template <typename T>
-constexpr void set_bit_mut(T& num, int pos, bool bit) {num ^= (-((uint8_t)bit) ^ num) & (1UL << pos);}
+constexpr void set_bit_mut(T& num, int pos, bool bit) { num ^= (-((uint8_t)bit) ^ num) & (1UL << pos); }
 
 /**
  * @brief Null std::ostream implementation
- * 
+ *
  */
-class nullstream_t : public std::ostream 
-{
-    class nullbuf_t : public std::streambuf 
-    {
-        public:
-            int overflow( int c ) { return c; }
+class nullstream_t : public std::ostream {
+    class nullbuf_t : public std::streambuf {
+    public:
+        int overflow(int c) { return c; }
     } m_nb;
 
 public:
-    nullstream_t() : std::ostream( &m_nb ) {}
+    nullstream_t()
+        : std::ostream(&m_nb)
+    {
+    }
 };
 
 /**
  * @brief Global null std::ostream object
- * 
+ *
  */
 extern nullstream_t nullstream;

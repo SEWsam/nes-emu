@@ -13,8 +13,8 @@
 #include <Bus.hpp>
 #include <NES.hpp>
 #include <Cartridge.hpp>
-#include <imgui/Console.hpp>
-#include <imgui/ControlPanel.hpp>
+#include <gui/Console.hpp>
+#include <gui/ControlPanel.hpp>
 #include <App.hpp>
 
 #ifndef DEBUG
