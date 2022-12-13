@@ -10,6 +10,7 @@
 #include <sstream>
 
 #include <imgui.h>
+#include <loguru.hpp>
 
 /**
  * @brief ImGui window for viewing and editing registers, stack, and status..
@@ -79,7 +80,7 @@ void EmuGUI::RegisterViewWindow(App& app, bool* p_open)
         app.nes.debugger.X() = X;
         app.nes.debugger.Y() = Y;
         app.nes.debugger.P().raw = P.raw;
-
+        LOG_F(INFO, "Debugger poked register values!");
         // If the SP has been moved out of range of previous stack view, fill with zeros
         stackStart = CpuMemory::stackBase + SP + 1;
         if (stackView.size() < (stackEnd - stackStart + 1))
@@ -120,8 +121,12 @@ void EmuGUI::RegisterViewWindow(App& app, bool* p_open)
     }
 
     // changes detected after refresh == poke changes staged
-    if (
-        PC != app.nes.debugger.PC() || SP != app.nes.debugger.SP() || A != app.nes.debugger.A() || X != app.nes.debugger.X() || Y != app.nes.debugger.Y() || P.raw != app.nes.debugger.P().raw) {
+    if (PC != app.nes.debugger.PC() 
+        || SP != app.nes.debugger.SP() 
+        || A != app.nes.debugger.A() 
+        || X != app.nes.debugger.X() 
+        || Y != app.nes.debugger.Y() 
+        || P.raw != app.nes.debugger.P().raw) {
         pokeStaged = true;
     }
 
