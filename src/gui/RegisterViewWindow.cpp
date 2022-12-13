@@ -173,9 +173,11 @@ void EmuGUI::RegisterViewWindow(App& app, bool* p_open)
             char name[2];
             snprintf(name, 2, "%i", (int)nth_bit(P.raw, n));
             ImGui::PushID(i);
+            ImGui::BeginDisabled(i == 2);
             if (ImGui::Button(name)) {
                 set_bit_mut(P.raw, n, !(nth_bit(P.raw, n)));
             }
+            ImGui::EndDisabled();
             ImGui::PopID();
             n--;
         }
@@ -207,7 +209,6 @@ void EmuGUI::RegisterViewWindow(App& app, bool* p_open)
         SP++;
         pokeStaged = true;
     }
-    ImGui::EndDisabled();
 
     if (ImGui::BeginListBox("##Stack", ImVec2(-1, 0))) {
         for (int i = 0; i < stackView.size(); i++) {
@@ -228,6 +229,7 @@ void EmuGUI::RegisterViewWindow(App& app, bool* p_open)
         ImGui::EndListBox();
     }
 
+    ImGui::EndDisabled();
     ImGui::EndGroup();
     ImGui::Separator();
 
