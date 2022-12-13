@@ -23,9 +23,7 @@ bool NES::init()
     cpu.attachBus(bus->cbus);
     debugger.attach(cpu);
     cpu.reset();
-    debugger.PC() = 0xc000;
-    // problem: gets stuck reading code from outside cartridge
-    LOG_F(INFO, "CPU Initialized!");
+    LOG_F(INFO, "NES Initialized!");
     return true;
 }
 
