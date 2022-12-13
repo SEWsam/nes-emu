@@ -11,7 +11,6 @@ Mapper0::~Mapper0()
 {
 }
 
-// TODO: impl
 uint32_t Mapper0::cpuMapRead(uint16_t addr)
 {
     if (addr >= CpuMemory::progRomBase && addr <= CpuMemory::progRomEnd) {
