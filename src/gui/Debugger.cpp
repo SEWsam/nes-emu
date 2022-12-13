@@ -1,5 +1,5 @@
-#include <imgui/Debugger.hpp>
-#include <imgui/RegisterViewWindow.hpp>
+#include <gui/Debugger.hpp>
+#include <gui/RegisterViewWindow.hpp>
 
 void EmuGUI::Debugger(App& app)
 {
@@ -47,7 +47,7 @@ void EmuGUI::Debugger(App& app)
     {
         app.paused = true;
         app.running = false;
-        app.showingDebugger = false;
+        app.showing_debugger = false;
     }
     // TODO: stop and show status
     if (ImGui::CollapsingHeader("Tools"))

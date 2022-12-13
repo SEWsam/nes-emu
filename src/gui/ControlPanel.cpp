@@ -1,5 +1,5 @@
-#include <imgui/ControlPanel.hpp>
-#include <imgui/Debugger.hpp>
+#include <gui/ControlPanel.hpp>
+#include <gui/Debugger.hpp>
 
 #include<imgui.h>
 
@@ -34,7 +34,7 @@ void EmuGUI::ControlPanel(App &app)
         if (app.nes.init())
         {
             app.running = true;
-            app.showingDebugger = true;
+            app.showing_debugger = true;
         }
         else
         {
@@ -59,14 +59,14 @@ void EmuGUI::ControlPanel(App &app)
     
 
     // Child Windows
-    if (app.showingDebugger)
+    if (app.showing_debugger)
         EmuGUI::Debugger(app);
 
     if (showDemoWindow)
         ImGui::ShowDemoWindow(&showDemoWindow);
 
     if (showConsole)
-        app.imguiConsole.Draw("Console", &showConsole);
+        app.imgui_console.Draw("Console", &showConsole);
 
     if (showStyleEditor)
     {

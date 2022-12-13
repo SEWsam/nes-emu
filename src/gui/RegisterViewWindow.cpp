@@ -194,11 +194,11 @@ void EmuGUI::RegisterViewWindow(App &app, bool *p_open)
         {
             ImGui::TableSetColumnIndex(i);
             char name[2];
-            snprintf(name, 2, "%i", (int)nth_bit(P.raw, n));
+            snprintf(name, 2, "%i", (int)NthBit(P.raw, n));
             ImGui::PushID(i);
             if (ImGui::Button(name))
             {
-                set_bit_mut(P.raw, n, !(nth_bit(P.raw, n)));
+                set_bit_mut(P.raw, n, !(NthBit(P.raw, n)));
             }
             ImGui::PopID();
             n--;
