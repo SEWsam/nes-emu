@@ -37,14 +37,19 @@ void logToConsole(void* user_data, const loguru::Message& message)
 // Main code
 int main(int argc, char** argv)
 {
+    App app {};
+
     loguru::init(argc, argv);
+    loguru::add_callback("imguiConsole", logToConsole, &app.imguiConsole, loguru::Verbosity_INFO);
+
     // Setup SDL
     // (Some versions of SDL before <2.0.10 appears to have performance/stalling issues on a minority of Windows systems,
     // depending on whether SDL_INIT_GAMECONTROLLER is enabled or disabled.. updating to the latest version of SDL is recommended!)
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER | SDL_INIT_GAMECONTROLLER) != 0) {
-        printf("Error: %s\n", SDL_GetError());
+        LOG_F(ERROR, "Error initializing SDL: %s", SDL_GetError());
         return -1;
     }
+    LOG_F(INFO, "SDL Initialized.");
 
     // Setup window
     SDL_WindowFlags window_flags = (SDL_WindowFlags)(SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
@@ -92,9 +97,6 @@ int main(int argc, char** argv)
     // ImFont* font = io.Fonts->AddFontFromFileTTF("c:\\Windows\\Fonts\\ArialUni.ttf", 18.0f, NULL, io.Fonts->GetGlyphRangesJapanese());
     // IM_ASSERT(font != NULL);
 
-    // Our state
-    App app {};
-    loguru::add_callback("imguiConsole", logToConsole, &app.imguiConsole, loguru::Verbosity_INFO);
 
     // Main loop
     bool done = false;

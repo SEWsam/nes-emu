@@ -8,7 +8,7 @@ void EmuGUI::Console::draw(const char* title, bool* p_open)
 
     const float reservedFooterHeight = ImGui::GetStyle().ItemSpacing.y + ImGui::GetFrameHeightWithSpacing();
     if (ImGui::BeginChild("ConsoleScrolling", ImVec2(0, -reservedFooterHeight), false, ImGuiWindowFlags_HorizontalScrollbar)) {
-        for (auto item : items) {
+        for (auto& item : items) {
             if (item.hasColor) 
                 ImGui::PushStyleColor(ImGuiCol_Text, item.color);
             ImGui::TextUnformatted(item.message.c_str());
