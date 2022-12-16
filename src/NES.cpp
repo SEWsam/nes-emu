@@ -1,5 +1,9 @@
 #include <NES.hpp>
 
+#ifndef DEBUG
+#define CPUDEBUGGER_USE_NULL_DEFAULT_CONSOLE
+#endif
+
 #include <Bus.hpp>
 #include <Cartridge.hpp>
 #include <debug/Debugger.hpp>

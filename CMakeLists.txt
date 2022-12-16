@@ -21,11 +21,12 @@ include(libs/ImGuiFileDialog.cmake)
 include_directories(${IMGUI_INCLUDE_DIRS} ${IMGUI_FILEDIALOG_INCLUDE_DIRS})
 include(libs/loguru.cmake)
 include_directories(${LOGURU_INCLUDE_DIRS})
+add_subdirectory(libs/fmt)
 
 
 
 add_library(NES_EMU_CORE ${SOURCES} ${ines-cpp-file})
-target_link_libraries(NES_EMU_CORE ${KAITAI_RUNTIME_LIB} IMGUI LOGURU)
+target_link_libraries(NES_EMU_CORE ${KAITAI_RUNTIME_LIB} IMGUI LOGURU fmt::fmt)
 
 add_executable(NES_EMU ${NES_EMU_MAIN})
 target_link_libraries(NES_EMU NES_EMU_CORE ${SDL2_LIBRARIES} IMGUI_FILEDIALOG)

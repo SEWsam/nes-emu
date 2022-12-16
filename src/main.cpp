@@ -8,65 +8,51 @@
  * @copyright Copyright (c) 2022
  *
  */
-#include <Opcode.hpp>
-#include <CPU.hpp>
-#include <Bus.hpp>
-#include <NES.hpp>
-#include <Cartridge.hpp>
+#include <App.hpp>
 #include <gui/Console.hpp>
 #include <gui/ControlPanel.hpp>
-#include <App.hpp>
 
-#ifndef DEBUG
-#define CPUDEBUGGER_USE_NULL_DEFAULT_CONSOLE
-#endif
-#include <debug/Debugger.hpp>
+#include <cstdio>
+#include <iostream>
 
+#include <SDL.h>
 #include <imgui.h>
 #include <imgui_impl_sdl.h>
 #include <imgui_impl_sdlrenderer.h>
-#include <SDL.h>
 
 #include <ImGuiFileDialog.h>
 
 #include <loguru.hpp>
 
-// std
-#include <vector>
-#include <iostream>
-#include <stdio.h>
-
 #if !SDL_VERSION_ATLEAST(2, 0, 17)
 #error This backend requires SDL 2.0.17+ because of SDL_RenderGeometry() function
 #endif
 
-void logToConsole(void *user_data, const loguru::Message &message)
+void logToConsole(void* user_data, const loguru::Message& message)
 {
-    EmuGUI::Console *console = reinterpret_cast<EmuGUI::Console *>(user_data);
-    console->AddLog("%s%s", message.prefix, message.message);
+    EmuGUI::Console* console = reinterpret_cast<EmuGUI::Console*>(user_data);
+    console->log(message.verbosity, "%s%s", message.prefix, message.message);
 }
 
 // Main code
-int main(int argc, char **argv)
+int main(int argc, char** argv)
 {
     loguru::init(argc, argv);
     // Setup SDL
     // (Some versions of SDL before <2.0.10 appears to have performance/stalling issues on a minority of Windows systems,
     // depending on whether SDL_INIT_GAMECONTROLLER is enabled or disabled.. updating to the latest version of SDL is recommended!)
-    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER | SDL_INIT_GAMECONTROLLER) != 0)
-    {
+    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER | SDL_INIT_GAMECONTROLLER) != 0) {
         printf("Error: %s\n", SDL_GetError());
         return -1;
     }
 
     // Setup window
     SDL_WindowFlags window_flags = (SDL_WindowFlags)(SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
-    SDL_Window *window = SDL_CreateWindow("AUGHHH", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 640, 480, window_flags);
+    SDL_Window* window = SDL_CreateWindow("AUGHHH", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 640, 480, window_flags);
 
     // Setup SDL_Renderer instance
-    SDL_Renderer *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_PRESENTVSYNC | SDL_RENDERER_ACCELERATED);
-    if (renderer == NULL)
-    {
+    SDL_Renderer* renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_PRESENTVSYNC | SDL_RENDERER_ACCELERATED);
+    if (renderer == NULL) {
         SDL_Log("Error creating SDL_Renderer!");
         return 0;
     }
@@ -77,7 +63,7 @@ int main(int argc, char **argv)
     // Setup Dear ImGui context
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
-    ImGuiIO &io = ImGui::GetIO();
+    ImGuiIO& io = ImGui::GetIO();
     (void)io;
     // io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable Keyboard Controls
     // io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable Gamepad Controls
@@ -107,21 +93,19 @@ int main(int argc, char **argv)
     // IM_ASSERT(font != NULL);
 
     // Our state
-    App app{};
+    App app {};
     loguru::add_callback("imguiConsole", logToConsole, &app.imguiConsole, loguru::Verbosity_INFO);
 
     // Main loop
     bool done = false;
-    while (!done)
-    {
+    while (!done) {
         // Poll and handle events (inputs, window resize, etc.)
         // You can read the io.WantCaptureMouse, io.WantCaptureKeyboard flags to tell if dear imgui wants to use your inputs.
         // - When io.WantCaptureMouse is true, do not dispatch mouse input data to your main application, or clear/overwrite your copy of the mouse data.
         // - When io.WantCaptureKeyboard is true, do not dispatch keyboard input data to your main application, or clear/overwrite your copy of the keyboard data.
         // Generally you may always pass all inputs to dear imgui, and hide them from your application based on those two flags.
         SDL_Event event;
-        while (SDL_PollEvent(&event))
-        {
+        while (SDL_PollEvent(&event)) {
             ImGui_ImplSDL2_ProcessEvent(&event);
             if (event.type == SDL_QUIT)
                 done = true;
@@ -133,38 +117,29 @@ int main(int argc, char **argv)
         ImGui_ImplSDLRenderer_NewFrame();
         ImGui_ImplSDL2_NewFrame();
         ImGui::NewFrame();
-
         {
-            if (ImGui::BeginMainMenuBar())
-            {
-                if (ImGui::BeginMenu("File"))
-                {
-                    if (ImGui::MenuItem("Open ROM", "CTRL+O"))
-                    {
+            if (ImGui::BeginMainMenuBar()) {
+                if (ImGui::BeginMenu("File")) {
+                    if (ImGui::MenuItem("Open ROM", "CTRL+O")) {
                         ImGuiFileDialog::Instance()->OpenDialog("ChooseRomFile", "Choose ROM", ".nes", ".");
                     }
-                    if (ImGui::BeginMenu("Open Recent ROMs"))
-                    {
+                    if (ImGui::BeginMenu("Open Recent ROMs")) {
                         ImGui::EndMenu();
                     }
                     ImGui::Separator();
-                    if (ImGui::MenuItem("Quit", "Alt+F4"))
-                    {
+                    if (ImGui::MenuItem("Quit", "Alt+F4")) {
                         done = true;
                     }
                     ImGui::EndMenu();
                 }
-                if (ImGui::BeginMenu("Edit"))
-                {
+                if (ImGui::BeginMenu("Edit")) {
                     ImGui::EndMenu();
                 }
                 ImGui::EndMainMenuBar();
             }
 
-            if (ImGuiFileDialog::Instance()->Display("ChooseRomFile"))
-            {
-                if (ImGuiFileDialog::Instance()->IsOk())
-                {
+            if (ImGuiFileDialog::Instance()->Display("ChooseRomFile")) {
+                if (ImGuiFileDialog::Instance()->IsOk()) {
                     fs::path romPath = ImGuiFileDialog::Instance()->GetFilePathName();
                     app.nes.loadCartridge(romPath);
                 }
@@ -175,15 +150,14 @@ int main(int argc, char **argv)
         {
             EmuGUI::ControlPanel(app);
 
-            if (app.stepPending)
-            {
+            if (app.stepPending) {
                 app.stepPending = false;
             }
         }
 
         // Rendering
         ImGui::Render();
-        SDL_SetRenderDrawColor(renderer, (Uint8)(app.clear_color.x * 255), (Uint8)(app.clear_color.y * 255), (Uint8)(app.clear_color.z * 255), (Uint8)(app.clear_color.w * 255));
+        SDL_SetRenderDrawColor(renderer, (Uint8)(app.clearColor.x * 255), (Uint8)(app.clearColor.y * 255), (Uint8)(app.clearColor.z * 255), (Uint8)(app.clearColor.w * 255));
         SDL_RenderClear(renderer);
         ImGui_ImplSDLRenderer_RenderDrawData(ImGui::GetDrawData());
         SDL_RenderPresent(renderer);

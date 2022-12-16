@@ -1,7 +1,6 @@
 #pragma once
 #include "../App.hpp"
 
-namespace EmuGUI
-{
+namespace EmuGUI {
    void RegisterViewWindow(App& app, bool* p_open);
 } // namespace EmuGUI
