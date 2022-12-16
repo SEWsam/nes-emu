@@ -1,7 +1,6 @@
 #pragma once
 #include "../App.hpp"
 
-namespace EmuGUI
-{
+namespace EmuGUI {
    void Debugger(App& app);
 } // namespace EmuGUI

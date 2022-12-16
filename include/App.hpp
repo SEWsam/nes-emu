@@ -10,7 +10,7 @@ struct App {
     NES nes;
 
     // configuration variables
-    ImVec4 clear_color = ImVec4(0.286f, 0.706f, 0.569f, 1.00f);
+    ImVec4 clearColor = ImVec4(0.286f, 0.706f, 0.569f, 1.00f);
 
     // gui status
     bool showingDebugger = false;

@@ -2,6 +2,7 @@
 #include <gui/Debugger.hpp>
 
 #include <imgui.h>
+#include <loguru.hpp>
 
 // TODO: might implement "App" state struct for passing info between widgets, windows, and emulator
 void EmuGUI::ControlPanel(App& app)
@@ -18,7 +19,7 @@ void EmuGUI::ControlPanel(App& app)
     if (ImGui::Button("Style Editor")) {
         showStyleEditor = true;
     }
-    ImGui::ColorEdit3("Background Color", (float*)&app.clear_color); // Edit 3 floats representing a color
+    ImGui::ColorEdit3("Background Color", (float*)&app.clearColor); // Edit 3 floats representing a color
     ImGui::Separator();
     ImGui::Text("Emulator");
     if (ImGui::Button("Reset")) {
@@ -38,6 +39,7 @@ void EmuGUI::ControlPanel(App& app)
     if (ImGui::Button("Start without Debugging")) {
         // TODO: impl
         ImGui::OpenPopup("Not Implemented");
+        LOG_F(ERROR, "Unimplimented function invoked");
     }
     ImGui::Separator();
     ImGui::Text("Telemetry");
@@ -57,7 +59,7 @@ void EmuGUI::ControlPanel(App& app)
         ImGui::ShowDemoWindow(&showDemoWindow);
 
     if (showConsole)
-        app.imguiConsole.Draw("Console", &showConsole);
+        app.imguiConsole.draw("Console", &showConsole);
 
     if (showStyleEditor) {
         ImGui::Begin("ImGui Style Editor", &showStyleEditor);

@@ -31,7 +31,7 @@
 void logToConsole(void* user_data, const loguru::Message& message)
 {
     EmuGUI::Console* console = reinterpret_cast<EmuGUI::Console*>(user_data);
-    console->AddLog("%s%s", message.prefix, message.message);
+    console->log(message.verbosity, "%s%s", message.prefix, message.message);
 }
 
 // Main code
@@ -157,7 +157,7 @@ int main(int argc, char** argv)
 
         // Rendering
         ImGui::Render();
-        SDL_SetRenderDrawColor(renderer, (Uint8)(app.clear_color.x * 255), (Uint8)(app.clear_color.y * 255), (Uint8)(app.clear_color.z * 255), (Uint8)(app.clear_color.w * 255));
+        SDL_SetRenderDrawColor(renderer, (Uint8)(app.clearColor.x * 255), (Uint8)(app.clearColor.y * 255), (Uint8)(app.clearColor.z * 255), (Uint8)(app.clearColor.w * 255));
         SDL_RenderClear(renderer);
         ImGui_ImplSDLRenderer_RenderDrawData(ImGui::GetDrawData());
         SDL_RenderPresent(renderer);

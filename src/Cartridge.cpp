@@ -20,7 +20,7 @@ Cartridge::Cartridge(fs::path romPath)
     : prgRom(0)
     , chrRom(0)
 {
-    DLOG_F(INFO, "Constructing Cartridge @0x%x", this);
+    DLOG_F(INFO, "Constructing Cartridge @0x%p", this);
 
     LOG_F(INFO, "Loading ROM: %s", romPath.c_str());
     std::ifstream is { romPath, std::ifstream::binary };
@@ -52,7 +52,7 @@ Cartridge::Cartridge(fs::path romPath)
 
 Cartridge::~Cartridge()
 {
-    DLOG_F(INFO, "Cartridge @0x%x destroyed", this);
+    DLOG_F(INFO, "Cartridge @0x%p destroyed", this);
     return;
 }
 
