@@ -1,37 +1,30 @@
-set(INES_CPP_TEMP ${CMAKE_CURRENT_LIST_DIR}/ines.cpp)
-set(INES_H_TEMP ${CMAKE_CURRENT_LIST_DIR}/ines.h)
-set(INES_CPP_OUT ${CMAKE_CURRENT_SOURCE_DIR}/src/ROMParsers/ines.cpp)
-set(INES_H_OUT ${CMAKE_CURRENT_SOURCE_DIR}/include/ROMParsers/ines.h)
-get_property(include_dir DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY INCLUDE_DIRECTORIES)
+add_library(ROMParsers STATIC)
+set(ROM_PARSERS_DIR ${CMAKE_CURRENT_LIST_DIR}/ksy)
+set(ROM_PARSERS_INCLUDE_DIRS ${CMAKE_CURRENT_LIST_DIR})
 
-# Ensures output files always exist (build target rule if output missing)
-add_custom_target(BuildInesParsers ALL DEPENDS ${INES_CPP_OUT} ${INES_H_OUT} ${INES_CPP_TEMP} ${INES_H_TEMP}
-    COMMAND ${CMAKE_COMMAND}
-        -DHEADER_PATH=${INES_H_OUT}
-        -DSOURCE_PATH=${INES_CPP_OUT}
-        -DINCLUDE_DIR=${include_dir}
-        -P ${CMAKE_CURRENT_LIST_DIR}/FixIncludes.cmake
-    COMMENT "Fixing inclusion references in struct parsers..."
+# Source generation
+add_custom_target(GenerateROMParsers
+    DEPENDS 
+        ${ROM_PARSERS_DIR}/ines.cpp
+        ${ROM_PARSERS_DIR}/ines.h
 )
 
-# re-compile if dependency changed 
-add_custom_command(OUTPUT ${INES_CPP_TEMP} ${INES_H_TEMP}
-    # ines parser
-    COMMAND kaitai-struct-compiler -t cpp_stl --outdir ${CMAKE_CURRENT_LIST_DIR} ${CMAKE_CURRENT_LIST_DIR}/ines.ksy
+add_custom_command(OUTPUT ${ROM_PARSERS_DIR}/ines.cpp ${ROM_PARSERS_DIR}/ines.h
+    COMMAND kaitai-struct-compiler -t cpp_stl --outdir ${CMAKE_CURRENT_LIST_DIR}/ksy ${CMAKE_CURRENT_LIST_DIR}/ines.ksy
     DEPENDS 
         ${CMAKE_CURRENT_LIST_DIR}/ines.ksy
-
-    COMMENT "Compiling Kaitai struct parsers..."
+    COMMENT "Generating Kaitai struct parsers..."
 )
-add_custom_command(OUTPUT ${INES_CPP_OUT} ${INES_H_OUT} 
-    # ines parser (source, header)
 
-    COMMAND ${CMAKE_COMMAND} -E copy ${INES_CPP_TEMP} ${INES_CPP_OUT}
-    COMMAND ${CMAKE_COMMAND} -E copy ${INES_H_TEMP} ${INES_H_OUT}
+# library build - depends on generated files
 
-    # gen header, gen source, parser source
-    DEPENDS 
-        ${INES_CPP_TEMP} ${INES_H_TEMP} ${CMAKE_CURRENT_LIST_DIR}/ines.ksy
-    
-    COMMENT "Copying struct parsers to project sources..."
+add_dependencies(ROMParsers GenerateROMParsers)
+
+target_sources(ROMParsers 
+    PRIVATE 
+        ${ROM_PARSERS_DIR}/ines.cpp
+)
+
+target_include_directories(ROMParsers
+    PUBLIC ${ROM_PARSERS_DIR}
 )

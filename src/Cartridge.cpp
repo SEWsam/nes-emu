@@ -1,7 +1,7 @@
 #include <Cartridge.hpp>
 
 #include <Mapper0.hpp>
-#include <ROMParsers/ines.h>
+#include <ksy/ines.h>
 
 // std
 #include <exception>

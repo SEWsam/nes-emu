@@ -10,6 +10,7 @@ include(src/CMakeLists.txt)
 include(test/CMakeLists.txt)
 # TODO: add more robust dependency checking for ksc and kaitai runtime lib
 include(ksy/CMakeLists.txt)
+include_directories(${ROM_PARSERS_INCLUDE_DIRS})
 
 include(CTest)
 find_package(Catch2 REQUIRED)
@@ -26,10 +27,10 @@ add_subdirectory(libs/fmt)
 
 
 add_library(NES_EMU_CORE ${SOURCES} ${ines-cpp-file})
-target_link_libraries(NES_EMU_CORE ${KAITAI_RUNTIME_LIB} IMGUI LOGURU fmt::fmt)
+target_link_libraries(NES_EMU_CORE ${KAITAI_RUNTIME_LIB} ImGui loguru fmt::fmt ROMParsers)
 
 add_executable(NES_EMU ${NES_EMU_MAIN})
-target_link_libraries(NES_EMU NES_EMU_CORE ${SDL2_LIBRARIES} IMGUI_FILEDIALOG)
+target_link_libraries(NES_EMU NES_EMU_CORE ${SDL2_LIBRARIES} ImGuiFileDialog)
 
 add_executable(UNIT_TESTS ${TEST_SOURCES})
 target_link_libraries(UNIT_TESTS NES_EMU_CORE Catch2::Catch2WithMain)

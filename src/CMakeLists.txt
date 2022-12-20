@@ -1,5 +1,4 @@
 include(${CMAKE_CURRENT_LIST_DIR}/debug/CMakeLists.txt)
-include(${CMAKE_CURRENT_LIST_DIR}/ROMParsers/CMakeLists.txt)
 include(${CMAKE_CURRENT_LIST_DIR}/gui/CMakeLists.txt)
 
 list(APPEND SOURCES 

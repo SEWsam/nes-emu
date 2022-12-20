@@ -1,4 +1,4 @@
-add_library(IMGUI STATIC)
+add_library(ImGui STATIC)
 
 set(IMGUI_DIR ${CMAKE_CURRENT_LIST_DIR}/imgui)
 set(IMGUI_INCLUDE_DIRS 
@@ -6,7 +6,7 @@ set(IMGUI_INCLUDE_DIRS
     ${IMGUI_DIR}/backends
 )
 
-target_sources(IMGUI
+target_sources(ImGui
     PRIVATE
         ${IMGUI_DIR}/imgui_demo.cpp
         ${IMGUI_DIR}/imgui_draw.cpp
@@ -18,9 +18,9 @@ target_sources(IMGUI
         ${IMGUI_DIR}/backends/imgui_impl_sdlrenderer.cpp
 )
 
-target_include_directories(IMGUI
+target_include_directories(ImGui
     PUBLIC ${IMGUI_INCLUDE_DIRS}
     PUBLIC ${SDL2_INCLUDE_DIRS}
 )
 
-target_link_libraries(IMGUI PUBLIC ${SDL2_LIBRARIES})
+target_link_libraries(ImGui PUBLIC ${SDL2_LIBRARIES})

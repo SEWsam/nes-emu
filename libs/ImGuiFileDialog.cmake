@@ -1,9 +1,9 @@
-add_library(IMGUI_FILEDIALOG STATIC)
+add_library(ImGuiFileDialog STATIC)
 
 set(IMGUI_FILEDIALOG_INCLUDE_DIRS ${CMAKE_CURRENT_LIST_DIR}/ImGuiFileDialog)
-target_include_directories(IMGUI_FILEDIALOG 
+target_include_directories(ImGuiFileDialog 
     PRIVATE ${IMGUI_FILEDIALOG_INCLUDE_DIRS}
 )
-target_sources(IMGUI_FILEDIALOG 
+target_sources(ImGuiFileDialog 
     PRIVATE ${CMAKE_CURRENT_LIST_DIR}/ImGuiFileDialog/ImGuiFileDialog.cpp
 )
