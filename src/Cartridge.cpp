@@ -20,7 +20,7 @@ Cartridge::Cartridge(fs::path romPath)
     : prgRom(0)
     , chrRom(0)
 {
-    DLOG_F(INFO, "Constructing Cartridge @0x%p", this);
+    DLOG_F(INFO, "Creating Cartridge [%p]", this);
 
     LOG_F(INFO, "Loading ROM: %s", romPath.c_str());
     std::ifstream is { romPath, std::ifstream::binary };
@@ -39,20 +39,20 @@ Cartridge::Cartridge(fs::path romPath)
     prgRom.assign(prgRomCopy.begin(), prgRomCopy.end());
     chrRom.assign(chrRomCopy.begin(), chrRomCopy.end());
 
+    LOG_F(INFO, "Assigning Mapper to Cartridge...");
     switch (mapper_num) {
     case 0:
         mapper = std::make_unique<Mapper0>(prgBanks, chrBanks);
-        LOG_F(INFO, "Created NROM Mapper (Mapper 0)");
         break;
     default:
         throw std::runtime_error("Unsupported Mapper Number");
     }
-    LOG_F(INFO, "Loaded rom.");
+    LOG_F(INFO, "ROM load complete.");
 }
 
 Cartridge::~Cartridge()
 {
-    DLOG_F(INFO, "Cartridge @0x%p destroyed", this);
+    DLOG_F(INFO, "Cartridge destroyed! [%p]", this);
     return;
 }
 

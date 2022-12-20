@@ -20,3 +20,9 @@ struct App {
     bool isPaused = true;
     bool stepPending = false;
 };
+
+namespace AppInfo {
+constexpr auto appName = "NES EMU";
+constexpr auto version = "[WIP]";
+constexpr auto copyright = "Copyright (c) 2022 Samuel Wirth";
+}

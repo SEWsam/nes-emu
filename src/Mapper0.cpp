@@ -2,13 +2,17 @@
 
 #include <MemMap.hpp>
 
+#include <loguru.hpp>
+
 Mapper0::Mapper0(uint8_t prgRomBanks, uint8_t chrRomBanks)
     : Mapper(prgRomBanks, chrRomBanks)
 {
+   LOG_F(INFO, "Created NROM Mapper (Mapper 0) [%p]", this);
 }
 
 Mapper0::~Mapper0()
 {
+    LOG_F(INFO, "NROM Mapper Destroyed! [%p]", this);
 }
 
 uint32_t Mapper0::cpuMapRead(uint16_t addr)

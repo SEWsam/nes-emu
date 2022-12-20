@@ -9,7 +9,7 @@
 namespace EmuGUI {
 
 namespace {
-using GenericLogLevel = int;
+    using GenericLogLevel = int;
 }
 
 enum class ConsoleLogLevel {
@@ -38,20 +38,26 @@ struct ConsoleItem {
 class Console {
 private:
     std::vector<ConsoleItem> items;
+    std::vector<const std::string> commands;
+    std::vector<std::string> history;
     bool autoScroll;
     bool doScrollToBottom;
+
 public:
-    template <typename T, typename ...Args>
-    void log(GenericLogLevel level, T&& fmt, Args&&... args)
+    Console();
+    ~Console();
+
+    template <typename T, typename... Args>
+    void Log(GenericLogLevel level, T&& fmt, Args&&... args)
     {
         ConsoleItem consoleItem;
-        ConsoleLogLevel logLevel{level};
+        ConsoleLogLevel logLevel { level };
         switch (logLevel) {
         case ConsoleLogLevel::ERROR:
             consoleItem.color = ImVec4(1.0f, 0.4f, 0.4f, 1.0f);
             consoleItem.hasColor = true;
             break;
-        case ConsoleLogLevel:: WARNING:
+        case ConsoleLogLevel::WARNING:
             consoleItem.color = ImVec4(0.97f, 0.85f, 0.49f, 1.0f);
             consoleItem.hasColor = true;
             break;
@@ -65,8 +71,6 @@ public:
         items.push_back(consoleItem);
     }
 
-    void draw(const char* title, bool* p_open);
-
-
+    void Draw(const char* title, bool* p_open);
 };
 }

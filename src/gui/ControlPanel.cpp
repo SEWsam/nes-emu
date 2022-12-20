@@ -1,10 +1,11 @@
 #include <gui/ControlPanel.hpp>
 #include <gui/Debugger.hpp>
+#include <App.hpp>
 
 #include <imgui.h>
 #include <loguru.hpp>
+#include <fmt/format.h>
 
-// TODO: might implement "App" state struct for passing info between widgets, windows, and emulator
 void EmuGUI::ControlPanel(App& app)
 {
     static bool showFps = false;
@@ -13,7 +14,8 @@ void EmuGUI::ControlPanel(App& app)
     static bool showDemoWindow = false;
     static bool showConsole = false;
 
-    ImGui::Begin("NES EMU [WIP] - Dev Control Panel");
+    const auto name = fmt::format("{} {} - Dev Control Panel", AppInfo::appName, AppInfo::version);
+    ImGui::Begin(name.c_str());
     ImGui::Text("GUI Dev");
     ImGui::Checkbox("ImGui Demo Window", &showDemoWindow); // Edit bools storing our window open/close state
     if (ImGui::Button("Style Editor")) {
@@ -59,7 +61,7 @@ void EmuGUI::ControlPanel(App& app)
         ImGui::ShowDemoWindow(&showDemoWindow);
 
     if (showConsole)
-        app.imguiConsole.draw("Console", &showConsole);
+        app.imguiConsole.Draw("Console", &showConsole);
 
     if (showStyleEditor) {
         ImGui::Begin("ImGui Style Editor", &showStyleEditor);

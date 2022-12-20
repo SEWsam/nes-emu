@@ -34,7 +34,7 @@ private:
 
 public:
     Bus(CPU& cpu, PPU& ppu, RAM& ram, VRAM& vram, const std::shared_ptr<Cartridge>& cart);
-
+    ~Bus();
     class CBus {
     private:
         Bus* bus;

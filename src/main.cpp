@@ -31,36 +31,39 @@
 void logToConsole(void* user_data, const loguru::Message& message)
 {
     EmuGUI::Console* console = reinterpret_cast<EmuGUI::Console*>(user_data);
-    console->log(message.verbosity, "%s%s", message.prefix, message.message);
+    console->Log(message.verbosity, "%s%s", message.prefix, message.message);
 }
 
 // Main code
 int main(int argc, char** argv)
 {
     App app {};
-
-    loguru::init(argc, argv);
     loguru::add_callback("imguiConsole", logToConsole, &app.imguiConsole, loguru::Verbosity_INFO);
+    loguru::init(argc, argv);
+    LOG_F(INFO, "-- %s", AppInfo::appName);
+    LOG_F(INFO, "-- %s", AppInfo::copyright);
+    LOG_F(INFO, "-- Version: %s", AppInfo::version);
+    LOG_F(INFO, "-----------------------------------");
 
-    // Setup SDL
-    // (Some versions of SDL before <2.0.10 appears to have performance/stalling issues on a minority of Windows systems,
-    // depending on whether SDL_INIT_GAMECONTROLLER is enabled or disabled.. updating to the latest version of SDL is recommended!)
+
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER | SDL_INIT_GAMECONTROLLER) != 0) {
         LOG_F(ERROR, "Error initializing SDL: %s", SDL_GetError());
-        return -1;
+        return 1;
     }
     LOG_F(INFO, "SDL Initialized.");
 
     // Setup window
     SDL_WindowFlags window_flags = (SDL_WindowFlags)(SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
-    SDL_Window* window = SDL_CreateWindow("AUGHHH", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 640, 480, window_flags);
+    SDL_Window* window = SDL_CreateWindow(AppInfo::appName, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 640, 480, window_flags);
+    LOG_F(INFO, "Created Window.");
 
     // Setup SDL_Renderer instance
     SDL_Renderer* renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_PRESENTVSYNC | SDL_RENDERER_ACCELERATED);
     if (renderer == NULL) {
-        SDL_Log("Error creating SDL_Renderer!");
-        return 0;
+        LOG_F(ERROR, "Error creating SDL_Renderer!");
+        return 1;
     }
+    LOG_F(INFO, "Created Renderer.");
     // SDL_RendererInfo info;
     // SDL_GetRendererInfo(renderer, &info);
     // SDL_Log("Current SDL_Renderer: %s", info.name);
@@ -80,23 +83,6 @@ int main(int argc, char** argv)
     // Setup Platform/Renderer backends
     ImGui_ImplSDL2_InitForSDLRenderer(window, renderer);
     ImGui_ImplSDLRenderer_Init(renderer);
-
-    // Load Fonts
-    // - If no fonts are loaded, dear imgui will use the default font. You can also load multiple fonts and use ImGui::PushFont()/PopFont() to select them.
-    // - AddFontFromFileTTF() will return the ImFont* so you can store it if you need to select the font among multiple.
-    // - If the file cannot be loaded, the function will return NULL. Please handle those errors in your application (e.g. use an assertion, or display an error and quit).
-    // - The fonts will be rasterized at a given size (w/ oversampling) and stored into a texture when calling ImFontAtlas::Build()/GetTexDataAsXXXX(), which ImGui_ImplXXXX_NewFrame below will call.
-    // - Use '#define IMGUI_ENABLE_FREETYPE' in your imconfig file to use Freetype for higher quality font rendering.
-    // - Read 'docs/FONTS.md' for more instructions and details.
-    // - Remember that in C/C++ if you want to include a backslash \ in a string literal you need to write a double backslash \\ !
-    // io.Fonts->AddFontDefault();
-    // io.Fonts->AddFontFromFileTTF("c:\\Windows\\Fonts\\segoeui.ttf", 18.0f);
-    // io.Fonts->AddFontFromFileTTF("../../misc/fonts/DroidSans.ttf", 16.0f);
-    // io.Fonts->AddFontFromFileTTF("../../misc/fonts/Roboto-Medium.ttf", 16.0f);
-    // io.Fonts->AddFontFromFileTTF("../../misc/fonts/Cousine-Regular.ttf", 15.0f);
-    // ImFont* font = io.Fonts->AddFontFromFileTTF("c:\\Windows\\Fonts\\ArialUni.ttf", 18.0f, NULL, io.Fonts->GetGlyphRangesJapanese());
-    // IM_ASSERT(font != NULL);
-
 
     // Main loop
     bool done = false;

@@ -15,8 +15,13 @@ Bus::Bus(CPU& cpu, PPU& ppu, RAM& ram, VRAM& vram, const std::shared_ptr<Cartrid
     , ppuVRAM(&vram)
     , cartridge(cart)
 {
-    DLOG_F(INFO, "Constructing Bus @0x%x", this);
+    DLOG_F(INFO, "Creating Bus [%p]", this);
     DLOG_F(WARNING, "TODO: Log more construction info.");
+}
+
+Bus::~Bus()
+{
+    DLOG_F(INFO, "Bus destroyed! [%p]", this);
 }
 
 uint8_t Bus::CBus::read(uint16_t addr)
