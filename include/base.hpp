@@ -13,6 +13,8 @@
 #include <concepts>
 #include <cstdint>
 #include <iostream>
+#include <vector>
+#include <regex>
 
 namespace fs = std::filesystem;
 
@@ -59,6 +61,14 @@ constexpr T set_bit(const T num, int pos, bool bit) { return num ^ (-((uint8_t)b
 
 template <typename T>
 constexpr void set_bit_mut(T& num, int pos, bool bit) { num ^= (-((uint8_t)bit) ^ num) & (1UL << pos); }
+
+inline std::vector<std::string> re_split(const std::string& str, const std::regex& sep)
+{
+    std::sregex_token_iterator iter(str.begin(), str.end(), sep, -1);
+    std::sregex_token_iterator end;
+    return {iter, end};
+}
+
 
 /**
  * @brief Null std::ostream implementation

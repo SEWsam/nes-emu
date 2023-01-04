@@ -1,59 +1,55 @@
 // Copyright (c) 2020 - present, Roland Munguia
 // Distributed under the MIT License (http://opensource.org/licenses/MIT)
 
-//#pragma once
+// #pragma once
 
-#include <string>
-#include <gui/ConsoleBase.h>
-#include <imgui_internal.h>
 #include <cstring>
+#include <gui/ConsoleBase.hpp>
+#include <imgui_internal.h>
+#include <string>
 
 // The following three functions (InputTextCallback_UserData, InputTextCallback, InputText) are obtained from misc/cpp/imgui_stdlib.h
 // Which are licensed under MIT License (https://github.com/ocornut/imgui/blob/master/LICENSE.txt)
-namespace ImGui
+namespace ImGui {
+struct InputTextCallback_UserData {
+    std::string* Str;
+    ImGuiInputTextCallback ChainCallback;
+    void* ChainCallbackUserData;
+};
+
+static int InputTextCallback(ImGuiInputTextCallbackData* data)
 {
-    struct InputTextCallback_UserData
-    {
-        std::string *Str;
-        ImGuiInputTextCallback ChainCallback;
-        void *ChainCallbackUserData;
-    };
-
-    static int InputTextCallback(ImGuiInputTextCallbackData *data)
-    {
-        auto *user_data = (InputTextCallback_UserData *) data->UserData;
-        if (data->EventFlag == ImGuiInputTextFlags_CallbackResize)
-        {
-            // Resize string callback
-            // If for some reason we refuse the new length (BufTextLen) and/or capacity (BufSize) we need to set them back to what we want.
-            std::string *str = user_data->Str;
-            IM_ASSERT(data->Buf == str->c_str());
-            str->resize(data->BufTextLen);
-            data->Buf = (char *) str->c_str();
-        }
-        else if (user_data->ChainCallback)
-        {
-            // Forward to user callback, if any
-            data->UserData = user_data->ChainCallbackUserData;
-            return user_data->ChainCallback(data);
-        }
-        return 0;
+    auto* user_data = (InputTextCallback_UserData*)data->UserData;
+    if (data->EventFlag == ImGuiInputTextFlags_CallbackResize) {
+        // Resize string callback
+        // If for some reason we refuse the new length (BufTextLen) and/or capacity (BufSize) we need to set them back to what we want.
+        std::string* str = user_data->Str;
+        IM_ASSERT(data->Buf == str->c_str());
+        str->resize(data->BufTextLen);
+        data->Buf = (char*)str->c_str();
+    } else if (user_data->ChainCallback) {
+        // Forward to user callback, if any
+        data->UserData = user_data->ChainCallbackUserData;
+        return user_data->ChainCallback(data);
     }
-
-    bool InputText(const char *label, std::string *str, ImGuiInputTextFlags flags, ImGuiInputTextCallback callback, void *user_data)
-    {
-        IM_ASSERT((flags & ImGuiInputTextFlags_CallbackResize) == 0);
-        flags |= ImGuiInputTextFlags_CallbackResize;
-
-        InputTextCallback_UserData cb_user_data;
-        cb_user_data.Str = str;
-        cb_user_data.ChainCallback = callback;
-        cb_user_data.ChainCallbackUserData = user_data;
-        return InputText(label, (char *) str->c_str(), str->capacity() + 1, flags, InputTextCallback, &cb_user_data);
-    }
+    return 0;
 }
 
-ImGuiConsole::ImGuiConsole(std::string c_name, size_t inputBufferSize) : m_ConsoleName(std::move(c_name))
+bool InputText(const char* label, std::string* str, ImGuiInputTextFlags flags, ImGuiInputTextCallback callback, void* user_data)
+{
+    IM_ASSERT((flags & ImGuiInputTextFlags_CallbackResize) == 0);
+    flags |= ImGuiInputTextFlags_CallbackResize;
+
+    InputTextCallback_UserData cb_user_data;
+    cb_user_data.Str = str;
+    cb_user_data.ChainCallback = callback;
+    cb_user_data.ChainCallbackUserData = user_data;
+    return InputText(label, (char*)str->c_str(), str->capacity() + 1, flags, InputTextCallback, &cb_user_data);
+}
+}
+
+ImGuiConsole::ImGuiConsole(std::string c_name, size_t inputBufferSize)
+    : m_ConsoleName(std::move(c_name))
 {
     // Set input buffer size.
     m_Buffer.resize(inputBufferSize);
@@ -63,13 +59,12 @@ ImGuiConsole::ImGuiConsole(std::string c_name, size_t inputBufferSize) : m_Conso
     InitIniSettings();
 
     // Set Console ImGui default settings
-    if (!m_LoadedFromIni)
-    {
+    if (!m_LoadedFromIni) {
         DefaultSettings();
     }
 
     // Custom functions.
-    RegisterConsoleCommands();
+    RegisterBuiltins();
 }
 
 void ImGuiConsole::Draw()
@@ -80,8 +75,7 @@ void ImGuiConsole::Draw()
 
     // Begin Console Window.
     ImGui::PushStyleVar(ImGuiStyleVar_Alpha, m_WindowAlpha);
-    if (!ImGui::Begin(m_ConsoleName.data(), nullptr, ImGuiWindowFlags_MenuBar))
-    {
+    if (!ImGui::Begin(m_ConsoleName.data(), nullptr, ImGuiWindowFlags_MenuBar)) {
         ImGui::PopStyleVar();
         ImGui::End();
         return;
@@ -96,8 +90,9 @@ void ImGuiConsole::Draw()
     ////////////////
     // Filter bar //
     ////////////////
-    if (m_FilterBar)
-    { FilterBar(); }
+    if (m_FilterBar) {
+        FilterBar();
+    }
 
     //////////////////
     // Console Logs //
@@ -116,16 +111,13 @@ void ImGuiConsole::Draw()
     ImGui::End();
 }
 
-csys::System &ImGuiConsole::System()
-{ return m_ConsoleSystem; }
 
 void ImGuiConsole::InitIniSettings()
 {
-    ImGuiContext &g = *ImGui::GetCurrentContext();
+    ImGuiContext& g = *ImGui::GetCurrentContext();
 
     // Load from .ini
-    if (g.Initialized && !g.SettingsLoaded && !m_LoadedFromIni)
-    {
+    if (g.Initialized && !g.SettingsLoaded && !m_LoadedFromIni) {
         ImGuiSettingsHandler console_ini_handler;
         console_ini_handler.TypeName = "imgui-console";
         console_ini_handler.TypeHash = ImHashStr("imgui-console");
@@ -144,11 +136,11 @@ void ImGuiConsole::InitIniSettings()
 void ImGuiConsole::DefaultSettings()
 {
     // Settings
-    m_AutoScroll = true;
-    m_ScrollToBottom = false;
-    m_ColoredOutput = true;
-    m_FilterBar = true;
-    m_TimeStamps = true;
+    useAutoScroll = true;
+    doScrollToBottom = false;
+    useColoredOutput = true;
+    useFilterBar = true;
+    showTimeStamps = true;
 
     // Style
     m_WindowAlpha = 1;
@@ -160,31 +152,31 @@ void ImGuiConsole::DefaultSettings()
     m_ColorPalette[COL_TIMESTAMP] = ImVec4(1.f, 1.f, 1.f, 0.5f);
 }
 
-void ImGuiConsole::RegisterConsoleCommands()
+
+
+void Console::RegisterBuiltins()
 {
-    m_ConsoleSystem.RegisterCommand("clear", "Clear console log", [this]()
-    {
-        m_ConsoleSystem.Items().clear();
+    RegisterCommand("clear", "Clear console log", [this]() {
+        Items.clear();
     });
 
-    m_ConsoleSystem.RegisterCommand("filter", "Set screen filter", [this](const csys::String &filter)
-    {
-        // Reset filter buffer.
-        std::memset(m_TextFilter.InputBuf, '\0', 256);
+    RegisterCommand("echo", [this](std::string s) {
+        Log(0, "%s", s);
+    }, ConsoleArg<std::string>);
 
-        // Copy filter input buffer from client.
-        std::copy(filter.m_String.c_str(), filter.m_String.c_str() + std::min(static_cast<int>(filter.m_String.length()), 255), m_TextFilter.InputBuf);
+    RegisterCommand(
+        "filter", [this](const std::string filter) {
+            // Reset filter buffer.
+            std::memset(m_TextFilter.InputBuf, '\0', 256);
 
-        // Build text filter.
-        m_TextFilter.Build();
+            // Copy filter input buffer from client.
+            std::copy(filter.c_str(), filter.c_str() + std::min(static_cast<int>(filter.length()), 255), m_TextFilter.InputBuf);
 
-    }, csys::Arg<csys::String>("filter_str"));
-
-    m_ConsoleSystem.RegisterCommand("run", "Run given script", [this](const csys::String &filter)
-    {
-        // Logs command.
-        m_ConsoleSystem.RunScript(filter.m_String);
-    }, csys::Arg<csys::String>("script_name"));
+            // Build text filter.
+            m_TextFilter.Build();
+        },
+        ConsoleArg<std::string>("filter_str")
+    );
 }
 
 void ImGuiConsole::FilterBar()
@@ -196,45 +188,39 @@ void ImGuiConsole::FilterBar()
 void ImGuiConsole::LogWindow()
 {
     const float footerHeightToReserve = ImGui::GetStyle().ItemSpacing.y + ImGui::GetFrameHeightWithSpacing();
-    if (ImGui::BeginChild("ScrollRegion##", ImVec2(0, -footerHeightToReserve), false, 0))
-    {
+    if (ImGui::BeginChild("ScrollRegion##", ImVec2(0, -footerHeightToReserve), false, 0)) {
         // Display colored command output.
-        static const float timestamp_width = ImGui::CalcTextSize("00:00:00:0000").x;    // Timestamp.
-        int count = 0;                                                                       // Item count.
+        static const float timestamp_width = ImGui::CalcTextSize("00:00:00:0000").x; // Timestamp.
+        int count = 0; // Item count.
 
         // Wrap items.
         ImGui::PushTextWrapPos();
 
         // Display items.
-        for (const auto &item : m_ConsoleSystem.Items())
-        {
+        for (const auto& item : Items) {
             // Exit if word is filtered.
             if (!m_TextFilter.PassFilter(item.Get().c_str()))
                 continue;
 
             // Spacing between commands.
-            if (item.m_Type == csys::COMMAND)
-            {
-                if (m_TimeStamps) ImGui::PushTextWrapPos(ImGui::GetColumnWidth() - timestamp_width);    // Wrap before timestamps start.
-                if (count++ != 0) ImGui::Dummy(ImVec2(-1, ImGui::GetFontSize()));                            // No space for the first command.
+            if (item.m_Type == csys::COMMAND) {
+                if (m_TimeStamps)
+                    ImGui::PushTextWrapPos(ImGui::GetColumnWidth() - timestamp_width); // Wrap before timestamps start.
+                if (count++ != 0)
+                    ImGui::Dummy(ImVec2(-1, ImGui::GetFontSize())); // No space for the first command.
             }
 
             // Items.
-            if (m_ColoredOutput)
-            {
+            if (m_ColoredOutput) {
                 ImGui::PushStyleColor(ImGuiCol_Text, m_ColorPalette[item.m_Type]);
                 ImGui::TextUnformatted(item.Get().data());
                 ImGui::PopStyleColor();
-            }
-            else
-            {
+            } else {
                 ImGui::TextUnformatted(item.Get().data());
             }
 
-
             // Time stamp.
-            if (item.m_Type == csys::COMMAND && m_TimeStamps)
-            {
+            if (item.m_Type == csys::COMMAND && m_TimeStamps) {
                 // No wrap for timestamps
                 ImGui::PopTextWrapPos();
 
@@ -244,9 +230,8 @@ void ImGuiConsole::LogWindow()
                 // Draw time stamp.
                 ImGui::PushStyleColor(ImGuiCol_Text, m_ColorPalette[COL_TIMESTAMP]);
                 ImGui::Text("%02d:%02d:%02d:%04d", ((item.m_TimeStamp / 1000 / 3600) % 24), ((item.m_TimeStamp / 1000 / 60) % 60),
-                            ((item.m_TimeStamp / 1000) % 60), item.m_TimeStamp % 1000);
+                    ((item.m_TimeStamp / 1000) % 60), item.m_TimeStamp % 1000);
                 ImGui::PopStyleColor();
-
             }
         }
 
@@ -266,20 +251,16 @@ void ImGuiConsole::LogWindow()
 void ImGuiConsole::InputBar()
 {
     // Variables.
-    ImGuiInputTextFlags inputTextFlags =
-            ImGuiInputTextFlags_CallbackHistory | ImGuiInputTextFlags_CallbackCharFilter | ImGuiInputTextFlags_CallbackCompletion |
-            ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CallbackAlways;
+    ImGuiInputTextFlags inputTextFlags = ImGuiInputTextFlags_CallbackHistory | ImGuiInputTextFlags_CallbackCharFilter | ImGuiInputTextFlags_CallbackCompletion | ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CallbackAlways;
 
     // Only reclaim after enter key is pressed!
     bool reclaimFocus = false;
 
     // Input widget. (Width an always fixed width)
     ImGui::PushItemWidth(-ImGui::GetStyle().ItemSpacing.x * 7);
-    if (ImGui::InputText("Input", &m_Buffer, inputTextFlags, InputCallback, this))
-    {
+    if (ImGui::InputText("Input", &m_Buffer, inputTextFlags, InputCallback, this)) {
         // Validate.
-        if (!m_Buffer.empty())
-        {
+        if (!m_Buffer.empty()) {
             // Run command line input.
             m_ConsoleSystem.RunCommand(m_Buffer);
 
@@ -296,8 +277,7 @@ void ImGuiConsole::InputBar()
     ImGui::PopItemWidth();
 
     // Reset suggestions when client provides char input.
-    if (ImGui::IsItemEdited() && !m_WasPrevFrameTabCompletion)
-    {
+    if (ImGui::IsItemEdited() && !m_WasPrevFrameTabCompletion) {
         m_CmdSuggestions.clear();
     }
     m_WasPrevFrameTabCompletion = false;
@@ -310,11 +290,9 @@ void ImGuiConsole::InputBar()
 
 void ImGuiConsole::MenuBar()
 {
-    if (ImGui::BeginMenuBar())
-    {
+    if (ImGui::BeginMenuBar()) {
         // Settings menu.
-        if (ImGui::BeginMenu("Settings"))
-        {
+        if (ImGui::BeginMenu("Settings")) {
             // Colored output
             ImGui::Checkbox("Colored Output", &m_ColoredOutput);
             ImGui::SameLine();
@@ -340,21 +318,20 @@ void ImGuiConsole::MenuBar()
                 ImGui::OpenPopup("Reset Settings?");
 
             // Confirmation
-            if (ImGui::BeginPopupModal("Reset Settings?", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
-            {
+            if (ImGui::BeginPopupModal("Reset Settings?", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
                 ImGui::Text("All settings will be reset to default.\nThis operation cannot be undone!\n\n");
                 ImGui::Separator();
 
-                if (ImGui::Button("Reset", ImVec2(120, 0)))
-                {
+                if (ImGui::Button("Reset", ImVec2(120, 0))) {
                     DefaultSettings();
                     ImGui::CloseCurrentPopup();
                 }
 
                 ImGui::SetItemDefaultFocus();
                 ImGui::SameLine();
-                if (ImGui::Button("Cancel", ImVec2(120, 0)))
-                { ImGui::CloseCurrentPopup(); }
+                if (ImGui::Button("Cancel", ImVec2(120, 0))) {
+                    ImGui::CloseCurrentPopup();
+                }
                 ImGui::EndPopup();
             }
 
@@ -362,20 +339,18 @@ void ImGuiConsole::MenuBar()
         }
 
         // View settings.
-        if (ImGui::BeginMenu("Appearance"))
-        {
+        if (ImGui::BeginMenu("Appearance")) {
             // Logging Colors
-            ImGuiColorEditFlags flags =
-                    ImGuiColorEditFlags_Float | ImGuiColorEditFlags_AlphaPreview | ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_AlphaBar;
+            ImGuiColorEditFlags flags = ImGuiColorEditFlags_Float | ImGuiColorEditFlags_AlphaPreview | ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_AlphaBar;
 
             ImGui::TextUnformatted("Color Palette");
             ImGui::Indent();
-            ImGui::ColorEdit4("Command##", (float *) &m_ColorPalette[COL_COMMAND], flags);
-            ImGui::ColorEdit4("Log##", (float *) &m_ColorPalette[COL_LOG], flags);
-            ImGui::ColorEdit4("Warning##", (float *) &m_ColorPalette[COL_WARNING], flags);
-            ImGui::ColorEdit4("Error##", (float *) &m_ColorPalette[COL_ERROR], flags);
-            ImGui::ColorEdit4("Info##", (float *) &m_ColorPalette[COL_INFO], flags);
-            ImGui::ColorEdit4("Time Stamp##", (float *) &m_ColorPalette[COL_TIMESTAMP], flags);
+            ImGui::ColorEdit4("Command##", (float*)&m_ColorPalette[COL_COMMAND], flags);
+            ImGui::ColorEdit4("Log##", (float*)&m_ColorPalette[COL_LOG], flags);
+            ImGui::ColorEdit4("Warning##", (float*)&m_ColorPalette[COL_WARNING], flags);
+            ImGui::ColorEdit4("Error##", (float*)&m_ColorPalette[COL_ERROR], flags);
+            ImGui::ColorEdit4("Info##", (float*)&m_ColorPalette[COL_INFO], flags);
+            ImGui::ColorEdit4("Time Stamp##", (float*)&m_ColorPalette[COL_TIMESTAMP], flags);
             ImGui::Unindent();
 
             ImGui::Separator();
@@ -388,13 +363,10 @@ void ImGuiConsole::MenuBar()
         }
 
         // All scripts.
-        if (ImGui::BeginMenu("Scripts"))
-        {
+        if (ImGui::BeginMenu("Scripts")) {
             // Show registered scripts.
-            for (const auto &scr_pair : m_ConsoleSystem.Scripts())
-            {
-                if (ImGui::MenuItem(scr_pair.first.c_str()))
-                {
+            for (const auto& scr_pair : m_ConsoleSystem.Scripts()) {
+                if (ImGui::MenuItem(scr_pair.first.c_str())) {
                     m_ConsoleSystem.RunScript(scr_pair.first);
                     m_ScrollToBottom = true;
                 }
@@ -402,10 +374,8 @@ void ImGuiConsole::MenuBar()
 
             // Reload scripts.
             ImGui::Separator();
-            if (ImGui::Button("Reload Scripts", ImVec2(ImGui::GetColumnWidth(), 0)))
-            {
-                for (const auto &scr_pair : m_ConsoleSystem.Scripts())
-                {
+            if (ImGui::Button("Reload Scripts", ImVec2(ImGui::GetColumnWidth(), 0))) {
+                for (const auto& scr_pair : m_ConsoleSystem.Scripts()) {
                     scr_pair.second->Reload();
                 }
             }
@@ -417,11 +387,10 @@ void ImGuiConsole::MenuBar()
 }
 
 // From imgui_demo.cpp
-void ImGuiConsole::HelpMaker(const char *desc)
+void ImGuiConsole::HelpMaker(const char* desc)
 {
     ImGui::TextDisabled("(?)");
-    if (ImGui::IsItemHovered())
-    {
+    if (ImGui::IsItemHovered()) {
         ImGui::BeginTooltip();
         ImGui::PushTextWrapPos(ImGui::GetFontSize() * 35.0f);
         ImGui::TextUnformatted(desc);
@@ -430,7 +399,7 @@ void ImGuiConsole::HelpMaker(const char *desc)
     }
 }
 
-int ImGuiConsole::InputCallback(ImGuiInputTextCallbackData *data)
+int ImGuiConsole::InputCallback(ImGuiInputTextCallbackData* data)
 {
 
     // Exit if no buffer.
@@ -440,7 +409,7 @@ int ImGuiConsole::InputCallback(ImGuiInputTextCallbackData *data)
     // Get input string and console.
     std::string input_str = data->Buf;
     std::string trim_str;
-    auto console = static_cast<ImGuiConsole *>(data->UserData);
+    auto console = static_cast<ImGuiConsole*>(data->UserData);
 
     // Optimize by only using positions.
     // Trim start and end spaces.
@@ -453,184 +422,172 @@ int ImGuiConsole::InputCallback(ImGuiInputTextCallbackData *data)
     else
         trim_str = console->m_Buffer;
 
-    switch (data->EventFlag)
-    {
-        case ImGuiInputTextFlags_CallbackCompletion:
-        {
-            // Find last word.
-            size_t startSubtrPos = trim_str.find_last_of(' ');
-            csys::AutoComplete *console_autocomplete;
+    switch (data->EventFlag) {
+    case ImGuiInputTextFlags_CallbackCompletion: {
+        // Find last word.
+        size_t startSubtrPos = trim_str.find_last_of(' ');
+        csys::AutoComplete* console_autocomplete;
 
-            // Command line is an entire word/string (No whitespace)
-            // Determine which autocomplete tree to use.
-            if (startSubtrPos == std::string::npos)
-            {
-                startSubtrPos = 0;
-                console_autocomplete = &console->m_ConsoleSystem.CmdAutocomplete();
+        // Command line is an entire word/string (No whitespace)
+        // Determine which autocomplete tree to use.
+        if (startSubtrPos == std::string::npos) {
+            startSubtrPos = 0;
+            console_autocomplete = &console->m_ConsoleSystem.CmdAutocomplete();
+        } else {
+            startSubtrPos += 1;
+            console_autocomplete = &console->m_ConsoleSystem.VarAutocomplete();
+        }
+
+        // Validate str
+        if (!trim_str.empty()) {
+            // Display suggestions on console.
+            if (!console->m_CmdSuggestions.empty()) {
+                console->m_ConsoleSystem.Log(csys::COMMAND) << "Suggestions: " << csys::endl;
+
+                for (const auto& suggestion : console->m_CmdSuggestions)
+                    console->m_ConsoleSystem.Log(csys::LOG) << suggestion << csys::endl;
+
+                console->m_CmdSuggestions.clear();
             }
-            else
-            {
-                startSubtrPos += 1;
-                console_autocomplete = &console->m_ConsoleSystem.VarAutocomplete();
-            }
 
-            // Validate str
-            if (!trim_str.empty())
-            {
-                // Display suggestions on console.
-                if (!console->m_CmdSuggestions.empty())
-                {
-                    console->m_ConsoleSystem.Log(csys::COMMAND) << "Suggestions: " << csys::endl;
+            // Get partial completion and suggestions.
+            std::string partial = console_autocomplete->Suggestions(trim_str.substr(startSubtrPos, endPos + 1), console->m_CmdSuggestions);
 
-                    for (const auto &suggestion : console->m_CmdSuggestions)
-                        console->m_ConsoleSystem.Log(csys::LOG) << suggestion << csys::endl;
-
-                    console->m_CmdSuggestions.clear();
-                }
-
-                // Get partial completion and suggestions.
-                std::string partial = console_autocomplete->Suggestions(trim_str.substr(startSubtrPos, endPos + 1), console->m_CmdSuggestions);
-
-                // Autocomplete only when one work is available.
-                if (!console->m_CmdSuggestions.empty() && console->m_CmdSuggestions.size() == 1)
-                {
+            // Autocomplete only when one work is available.
+            if (!console->m_CmdSuggestions.empty() && console->m_CmdSuggestions.size() == 1) {
+                data->DeleteChars(static_cast<int>(startSubtrPos), static_cast<int>(data->BufTextLen - startSubtrPos));
+                data->InsertChars(static_cast<int>(startSubtrPos), console->m_CmdSuggestions[0].data());
+                console->m_CmdSuggestions.clear();
+            } else {
+                // Partially complete word.
+                if (!partial.empty()) {
                     data->DeleteChars(static_cast<int>(startSubtrPos), static_cast<int>(data->BufTextLen - startSubtrPos));
-                    data->InsertChars(static_cast<int>(startSubtrPos), console->m_CmdSuggestions[0].data());
-                    console->m_CmdSuggestions.clear();
-                }
-                else
-                {
-                    // Partially complete word.
-                    if (!partial.empty())
-                    {
-                        data->DeleteChars(static_cast<int>(startSubtrPos), static_cast<int>(data->BufTextLen - startSubtrPos));
-                        data->InsertChars(static_cast<int>(startSubtrPos), partial.data());
-                    }
+                    data->InsertChars(static_cast<int>(startSubtrPos), partial.data());
                 }
             }
-
-            // We have performed the completion event.
-            console->m_WasPrevFrameTabCompletion = true;
         }
-            break;
 
-        case ImGuiInputTextFlags_CallbackHistory:
-        {
-            // Clear buffer.
-            data->DeleteChars(0, data->BufTextLen);
+        // We have performed the completion event.
+        console->m_WasPrevFrameTabCompletion = true;
+    } break;
 
-            // Init history index
-            if (console->m_HistoryIndex == std::numeric_limits<size_t>::min())
-                console->m_HistoryIndex = console->m_ConsoleSystem.History().GetNewIndex();
+    case ImGuiInputTextFlags_CallbackHistory: {
+        // Clear buffer.
+        data->DeleteChars(0, data->BufTextLen);
 
-            // Traverse history.
-            if (data->EventKey == ImGuiKey_UpArrow)
-            {
-                if (console->m_HistoryIndex) --(console->m_HistoryIndex);
-            }
-            else
-            {
-                if (console->m_HistoryIndex < console->m_ConsoleSystem.History().Size()) ++(console->m_HistoryIndex);
-            }
+        // Init history index
+        if (console->m_HistoryIndex == std::numeric_limits<size_t>::min())
+            console->m_HistoryIndex = console->m_ConsoleSystem.History().GetNewIndex();
 
-            // Get history.
-            std::string prevCommand = console->m_ConsoleSystem.History()[console->m_HistoryIndex];
-
-            // Insert commands.
-            data->InsertChars(data->CursorPos, prevCommand.data());
+        // Traverse history.
+        if (data->EventKey == ImGuiKey_UpArrow) {
+            if (console->m_HistoryIndex)
+                --(console->m_HistoryIndex);
+        } else {
+            if (console->m_HistoryIndex < console->m_ConsoleSystem.History().Size())
+                ++(console->m_HistoryIndex);
         }
-            break;
 
-        case ImGuiInputTextFlags_CallbackCharFilter:
-        case ImGuiInputTextFlags_CallbackAlways:
-        default:
-            break;
+        // Get history.
+        std::string prevCommand = console->m_ConsoleSystem.History()[console->m_HistoryIndex];
+
+        // Insert commands.
+        data->InsertChars(data->CursorPos, prevCommand.data());
+    } break;
+
+    case ImGuiInputTextFlags_CallbackCharFilter:
+    case ImGuiInputTextFlags_CallbackAlways:
+    default:
+        break;
     }
     return 0;
 }
 
-void ImGuiConsole::SettingsHandler_ClearALl(ImGuiContext *ctx, ImGuiSettingsHandler *handler)
+void ImGuiConsole::SettingsHandler_ClearALl(ImGuiContext* ctx, ImGuiSettingsHandler* handler)
 {
 }
 
-void ImGuiConsole::SettingsHandler_ReadInit(ImGuiContext *ctx, ImGuiSettingsHandler *handler)
+void ImGuiConsole::SettingsHandler_ReadInit(ImGuiContext* ctx, ImGuiSettingsHandler* handler)
 {
 }
 
-void *ImGuiConsole::SettingsHandler_ReadOpen(ImGuiContext *ctx, ImGuiSettingsHandler *handler, const char *name)
+void* ImGuiConsole::SettingsHandler_ReadOpen(ImGuiContext* ctx, ImGuiSettingsHandler* handler, const char* name)
 {
     if (!handler->UserData)
         return nullptr;
 
-    auto console = static_cast<ImGuiConsole *>(handler->UserData);
+    auto console = static_cast<ImGuiConsole*>(handler->UserData);
 
     if (strcmp(name, console->m_ConsoleName.c_str()) != 0)
         return nullptr;
-    return (void *) 1;
+    return (void*)1;
 }
 
-void ImGuiConsole::SettingsHandler_ReadLine(ImGuiContext *ctx, ImGuiSettingsHandler *handler, void *entry, const char *line)
+void ImGuiConsole::SettingsHandler_ReadLine(ImGuiContext* ctx, ImGuiSettingsHandler* handler, void* entry, const char* line)
 {
     if (!handler->UserData)
         return;
 
     // Get console.
-    auto console = static_cast<ImGuiConsole *>(handler->UserData);
+    auto console = static_cast<ImGuiConsole*>(handler->UserData);
 
     // Ensure console doesn't reset variables.
     console->m_LoadedFromIni = true;
 
 // Disable warning regarding sscanf when using MVSC
-#pragma warning( push )
-#pragma warning( disable:4996 )
+#pragma warning(push)
+#pragma warning(disable : 4996)
 
-#define INI_CONSOLE_LOAD_COLOR(type) (std::sscanf(line, #type"=%i,%i,%i,%i", &r, &g, &b, &a) == 4) { console->m_ColorPalette[type] = ImColor(r, g, b, a); }
-#define INI_CONSOLE_LOAD_FLOAT(var) (std::sscanf(line, #var"=%f", &f) == 1) { console->var = f; }
-#define INI_CONSOLE_LOAD_BOOL(var) (std::sscanf(line, #var"=%i", &b) == 1) {console->var = b == 1;}
+#define INI_CONSOLE_LOAD_COLOR(type)                               \
+    (std::sscanf(line, #type "=%i,%i,%i,%i", &r, &g, &b, &a) == 4) \
+    {                                                              \
+        console->m_ColorPalette[type] = ImColor(r, g, b, a);       \
+    }
+#define INI_CONSOLE_LOAD_FLOAT(var)          \
+    (std::sscanf(line, #var "=%f", &f) == 1) \
+    {                                        \
+        console->var = f;                    \
+    }
+#define INI_CONSOLE_LOAD_BOOL(var)           \
+    (std::sscanf(line, #var "=%i", &b) == 1) \
+    {                                        \
+        console->var = b == 1;               \
+    }
 
     float f;
     int r, g, b, a;
 
     // Window style/visuals
-    if INI_CONSOLE_LOAD_COLOR(COL_COMMAND)
-    else if INI_CONSOLE_LOAD_COLOR(COL_LOG)
-    else if INI_CONSOLE_LOAD_COLOR(COL_WARNING)
-    else if INI_CONSOLE_LOAD_COLOR(COL_ERROR)
-    else if INI_CONSOLE_LOAD_COLOR(COL_INFO)
-    else if INI_CONSOLE_LOAD_COLOR(COL_TIMESTAMP)
-    else if INI_CONSOLE_LOAD_FLOAT(m_WindowAlpha)
+    if INI_CONSOLE_LOAD_COLOR (COL_COMMAND)
+        else if INI_CONSOLE_LOAD_COLOR (COL_LOG) else if INI_CONSOLE_LOAD_COLOR (COL_WARNING) else if INI_CONSOLE_LOAD_COLOR (COL_ERROR) else if INI_CONSOLE_LOAD_COLOR (COL_INFO) else if INI_CONSOLE_LOAD_COLOR (COL_TIMESTAMP) else if INI_CONSOLE_LOAD_FLOAT (m_WindowAlpha)
 
-        // Window settings
-    else if INI_CONSOLE_LOAD_BOOL(m_AutoScroll)
-    else if INI_CONSOLE_LOAD_BOOL(m_ScrollToBottom)
-    else if INI_CONSOLE_LOAD_BOOL(m_ColoredOutput)
-    else if INI_CONSOLE_LOAD_BOOL(m_FilterBar)
-    else if INI_CONSOLE_LOAD_BOOL(m_TimeStamps)
+            // Window settings
+            else if INI_CONSOLE_LOAD_BOOL (m_AutoScroll) else if INI_CONSOLE_LOAD_BOOL (m_ScrollToBottom) else if INI_CONSOLE_LOAD_BOOL (m_ColoredOutput) else if INI_CONSOLE_LOAD_BOOL (m_FilterBar) else if INI_CONSOLE_LOAD_BOOL (m_TimeStamps)
 
-#pragma warning( pop )
+#pragma warning(pop)
 }
 
-void ImGuiConsole::SettingsHandler_ApplyAll(ImGuiContext *ctx, ImGuiSettingsHandler *handler)
+void ImGuiConsole::SettingsHandler_ApplyAll(ImGuiContext* ctx, ImGuiSettingsHandler* handler)
 {
     if (!handler->UserData)
         return;
 }
 
-void ImGuiConsole::SettingsHandler_WriteAll(ImGuiContext *ctx, ImGuiSettingsHandler *handler, ImGuiTextBuffer *buf)
+void ImGuiConsole::SettingsHandler_WriteAll(ImGuiContext* ctx, ImGuiSettingsHandler* handler, ImGuiTextBuffer* buf)
 {
     if (!handler->UserData)
         return;
 
     // Get console.
-    auto console = static_cast<ImGuiConsole *>(handler->UserData);
+    auto console = static_cast<ImGuiConsole*>(handler->UserData);
 
-#define INI_CONSOLE_SAVE_COLOR(type) buf->appendf(#type"=%i,%i,%i,%i\n", (int)(console->m_ColorPalette[type].x * 255),\
-                                                                         (int)(console->m_ColorPalette[type].y * 255),\
-                                                                         (int)(console->m_ColorPalette[type].z * 255),\
-                                                                         (int)(console->m_ColorPalette[type].w * 255))
+#define INI_CONSOLE_SAVE_COLOR(type) buf->appendf(#type "=%i,%i,%i,%i\n", (int)(console->m_ColorPalette[type].x * 255), \
+    (int)(console->m_ColorPalette[type].y * 255),                                                                       \
+    (int)(console->m_ColorPalette[type].z * 255),                                                                       \
+    (int)(console->m_ColorPalette[type].w * 255))
 
-#define INI_CONSOLE_SAVE_FLOAT(var) buf->appendf(#var"=%.3f\n", console->var)
-#define INI_CONSOLE_SAVE_BOOL(var) buf->appendf(#var"=%i\n", console->var)
+#define INI_CONSOLE_SAVE_FLOAT(var) buf->appendf(#var "=%.3f\n", console->var)
+#define INI_CONSOLE_SAVE_BOOL(var) buf->appendf(#var "=%i\n", console->var)
 
     // Set header for CONSOLE Console.
     buf->appendf("[%s][%s]\n", handler->TypeName, console->m_ConsoleName.data());
