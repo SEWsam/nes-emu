@@ -48,34 +48,34 @@ bool InputText(const char* label, std::string* str, ImGuiInputTextFlags flags, I
 }
 }
 
-ImGuiConsole::ImGuiConsole(std::string c_name, size_t inputBufferSize)
-    : m_ConsoleName(std::move(c_name))
+Console::Console(size_t inputBufSize)
 {
     // Set input buffer size.
-    m_Buffer.resize(inputBufferSize);
-    m_HistoryIndex = std::numeric_limits<size_t>::min();
+    buffer.resize(inputBufSize);
+    historyIndex = std::numeric_limits<size_t>::min();
 
-    // Specify custom data to be store/loaded from imgui.ini
-    InitIniSettings();
+    // // Specify custom data to be store/loaded from imgui.ini
+    // TODO: idek
+    // InitIniSettings();
 
-    // Set Console ImGui default settings
-    if (!m_LoadedFromIni) {
-        DefaultSettings();
-    }
+    // // Set Console ImGui default settings
+    // if (!loadedFromIni) {
+    //     DefaultSettings();
+    // }
 
     // Custom functions.
     RegisterBuiltins();
 }
 
-void ImGuiConsole::Draw()
+void Console::Draw(const char* title, bool* p_open)
 {
     ///////////////////////////////////////////////////////////////////////////
     // Window and Settings ////////////////////////////////////////////////////
     ///////////////////////////////////////////////////////////////////////////
 
     // Begin Console Window.
-    ImGui::PushStyleVar(ImGuiStyleVar_Alpha, m_WindowAlpha);
-    if (!ImGui::Begin(m_ConsoleName.data(), nullptr, ImGuiWindowFlags_MenuBar)) {
+    ImGui::PushStyleVar(ImGuiStyleVar_Alpha, windowAlpha);
+    if (!ImGui::Begin(title, nullptr, ImGuiWindowFlags_MenuBar)) {
         ImGui::PopStyleVar();
         ImGui::End();
         return;
@@ -90,7 +90,7 @@ void ImGuiConsole::Draw()
     ////////////////
     // Filter bar //
     ////////////////
-    if (m_FilterBar) {
+    if (showFilterBar) {
         FilterBar();
     }
 
@@ -112,12 +112,12 @@ void ImGuiConsole::Draw()
 }
 
 
-void ImGuiConsole::InitIniSettings()
+void Console::InitIniSettings()
 {
     ImGuiContext& g = *ImGui::GetCurrentContext();
 
     // Load from .ini
-    if (g.Initialized && !g.SettingsLoaded && !m_LoadedFromIni) {
+    if (g.Initialized && !g.SettingsLoaded && !loadedFromIni) {
         ImGuiSettingsHandler console_ini_handler;
         console_ini_handler.TypeName = "imgui-console";
         console_ini_handler.TypeHash = ImHashStr("imgui-console");
@@ -532,7 +532,7 @@ void ImGuiConsole::SettingsHandler_ReadLine(ImGuiContext* ctx, ImGuiSettingsHand
     auto console = static_cast<ImGuiConsole*>(handler->UserData);
 
     // Ensure console doesn't reset variables.
-    console->m_LoadedFromIni = true;
+    console->loadedFromIni = true;
 
 // Disable warning regarding sscanf when using MVSC
 #pragma warning(push)

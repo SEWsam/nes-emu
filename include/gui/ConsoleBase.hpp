@@ -124,8 +124,7 @@ private:
 
 class Console {
 public:
-    std::unordered_map<std::string, std::unique_ptr<Command>> commands;
-
+    Console(size_t inputBufSize);
 
     template <typename Func, typename ...Args>
     void RegisterCommand(const std::string name, Func function, Args... args)
@@ -158,71 +157,80 @@ public:
     }
 
 
-    void RegisterBuiltins();
-    void Draw();
+    void Draw(const char* title, bool* p_open);
 
 private:
     size_t historyIndex;
+
+    std::unordered_map<std::string, std::unique_ptr<Command>> commands;
 
     std::string buffer; // Input buffer.
     ImGuiTextFilter textFilter; // Logging filer.
     bool useAutoScroll; // Auto scroll flag.
     bool useColoredOutput; // Colored output flag.
     bool doScrollToBottom; // Scroll to bottom after is command is ran
-    bool useFilterBar; // Filter bar flag.
+    bool showFilterBar; // Filter bar flag.
     bool showTimeStamps; // Display time stamps flag
 
     std::vector<ConsoleItem> items;
 
+    void InitIniSettings();
+    void DefaultSettings();
+    void RegisterBuiltins();
+
+    void MenuBar(); //!< Console menu bar
+    void FilterBar(); //!< Console filter bar
+    void InputBar(); //!< Console input bar
+    void LogWindow(); //!< Console log
+
+
+    // Window appearance.
+
+    float windowAlpha; //!< Window transparency
+
+    enum COLOR_PALETTE {
+        // This four have to match the csys item type enum.
+
+        COL_COMMAND = 0, //!< Color for command logs
+        COL_LOG, //!< Color for in-command logs
+        COL_WARNING, //!< Color for warnings logs
+        COL_ERROR, //!< Color for error logs
+        COL_INFO, //!< Color for info logs
+
+        COL_TIMESTAMP, //!< Color for timestamps
+
+        COL_COUNT //!< For bookkeeping purposes
+    };
+
+    std::array<ImVec4, COL_COUNT> colorPalette; //!< Container for all available colors
+
+    // ImGui Console Window.
+
+    static int InputCallback(ImGuiInputTextCallbackData* data); //!< Console input callback
+    bool m_WasPrevFrameTabCompletion = false; //!< Flag to determine if previous input was a tab completion
+    std::vector<std::string> m_CmdSuggestions; //!< Holds command suggestions from partial completion
+
+    // Save data inside .ini
+
+    bool loadedFromIni = false;
+
+    static void SettingsHandler_ClearALl(ImGuiContext* ctx, ImGuiSettingsHandler* handler);
+
+    static void SettingsHandler_ReadInit(ImGuiContext* ctx, ImGuiSettingsHandler* handler);
+
+    static void* SettingsHandler_ReadOpen(ImGuiContext* ctx, ImGuiSettingsHandler* handler, const char* name);
+
+    static void SettingsHandler_ReadLine(ImGuiContext* ctx, ImGuiSettingsHandler* handler, void* entry, const char* line);
+
+    static void SettingsHandler_ApplyAll(ImGuiContext* ctx, ImGuiSettingsHandler* handler);
+
+    static void SettingsHandler_WriteAll(ImGuiContext* ctx, ImGuiSettingsHandler* handler, ImGuiTextBuffer* buf);
 };
 
 // class ImGuiConsole {
 // public:
-//     /*!
-//      * \brief Construct an imgui console
-//      * \param c_name Name of the console
-//      * \param inputBufferSize Maximum input buffer size
-//      */
-//     explicit ImGuiConsole(std::string c_name = "imgui-console", size_t inputBufferSize = 256);
-
-//     // template <typename T, typename... Args>
-//     // void Log(int level, T&& fmt, Args&&... args)
-//     // {
-//     //     ConsoleItem consoleItem;
-//     //     ConsoleLogLevel logLevel { level };
-//     //     switch (logLevel) {
-//     //     case ConsoleLogLevel::ERROR:
-//     //         consoleItem.color = ImVec4(1.0f, 0.4f, 0.4f, 1.0f);
-//     //         consoleItem.hasColor = true;
-//     //         break;
-//     //     case ConsoleLogLevel::WARNING:
-//     //         consoleItem.color = ImVec4(0.97f, 0.85f, 0.49f, 1.0f);
-//     //         consoleItem.hasColor = true;
-//     //         break;
-//     //     default:
-//     //         consoleItem.color = ImVec4(0.0f, 0.0f, 0.0f, 0.0f);
-//     //         consoleItem.hasColor = false;
-//     //         break;
-//     //     }
-//     //     std::string msg = fmt::sprintf(std::forward<T>(fmt), std::forward<Args>(args)...);
-//     //     consoleItem.message = msg;
-//     //     items.push_back(consoleItem);
-//     // }
-
-//     /*!
-//      * \brief Render the Dear ImGui Console
-//      */
-//     void Draw();
-
-//     /*!
-//      * \brief Console system which handles the console functionality (Logging, Commands, History, Scripts, etc).
-//      * \return System Obj
-//      */
 
 // protected:
-//     // Console ////////////////////////////////////////////////////////////////
-
-//     struct {} m_ConsoleSystem;
 //     size_t m_HistoryIndex; //!< Command history index.
 
 //     // Dear ImGui  ////////////////////////////////////////////////////////////
@@ -240,62 +248,13 @@ private:
 
 //     std::vector<ConsoleItem> Items;
 
-//     template <typename Func, typename ...Args>
-//     void RegisterCommand(const std::string name, const std::string description, Func function, Args... args)
-//     {
-
-//     }
 
 //     void InitIniSettings(); //!< Initialize Ini Settings handler
 //     void DefaultSettings(); //!< Restore console default settings
 //     void RegisterBuiltins(); //!< Register built-in console commands
 
-//     void MenuBar(); //!< Console menu bar
-//     void FilterBar(); //!< Console filter bar
-//     void InputBar(); //!< Console input bar
-//     void LogWindow(); //!< Console log
+
 
 //     static void HelpMaker(const char* desc);
 
-//     // Window appearance.
-
-//     float m_WindowAlpha; //!< Window transparency
-
-//     enum COLOR_PALETTE {
-//         // This four have to match the csys item type enum.
-
-//         COL_COMMAND = 0, //!< Color for command logs
-//         COL_LOG, //!< Color for in-command logs
-//         COL_WARNING, //!< Color for warnings logs
-//         COL_ERROR, //!< Color for error logs
-//         COL_INFO, //!< Color for info logs
-
-//         COL_TIMESTAMP, //!< Color for timestamps
-
-//         COL_COUNT //!< For bookkeeping purposes
-//     };
-
-//     std::array<ImVec4, COL_COUNT> m_ColorPalette; //!< Container for all available colors
-
-//     // ImGui Console Window.
-
-//     static int InputCallback(ImGuiInputTextCallbackData* data); //!< Console input callback
-//     bool m_WasPrevFrameTabCompletion = false; //!< Flag to determine if previous input was a tab completion
-//     std::vector<std::string> m_CmdSuggestions; //!< Holds command suggestions from partial completion
-
-//     // Save data inside .ini
-
-//     bool m_LoadedFromIni = false;
-
-//     static void SettingsHandler_ClearALl(ImGuiContext* ctx, ImGuiSettingsHandler* handler);
-
-//     static void SettingsHandler_ReadInit(ImGuiContext* ctx, ImGuiSettingsHandler* handler);
-
-//     static void* SettingsHandler_ReadOpen(ImGuiContext* ctx, ImGuiSettingsHandler* handler, const char* name);
-
-//     static void SettingsHandler_ReadLine(ImGuiContext* ctx, ImGuiSettingsHandler* handler, void* entry, const char* line);
-
-//     static void SettingsHandler_ApplyAll(ImGuiContext* ctx, ImGuiSettingsHandler* handler);
-
-//     static void SettingsHandler_WriteAll(ImGuiContext* ctx, ImGuiSettingsHandler* handler, ImGuiTextBuffer* buf);
 // };
