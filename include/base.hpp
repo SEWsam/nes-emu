@@ -15,10 +15,31 @@
 #include <iostream>
 #include <vector>
 #include <regex>
+#include <optional>
+#include <sstream>
 
 namespace fs = std::filesystem;
 
 using Byte = unsigned char;
+
+template <typename T>
+class IteratorRange
+{
+private:
+    T _start;
+    T _end;
+public:
+    IteratorRange(const T& start_, const T& end_)
+        : _start {start_}, _end {end_}
+    {
+    }
+
+    inline T begin() const { return _start; }
+    inline T end() const { return _end; }
+};
+
+template <typename T> 
+inline IteratorRange<T> make_iterator_range(const T& start, const T& end = {}) {return IteratorRange<T>{start, end};}
 
 /**
  * @brief Concept constraining type to numeric type (integral or floating point)
@@ -62,11 +83,36 @@ constexpr T set_bit(const T num, int pos, bool bit) { return num ^ (-((uint8_t)b
 template <typename T>
 constexpr void set_bit_mut(T& num, int pos, bool bit) { num ^= (-((uint8_t)bit) ^ num) & (1UL << pos); }
 
-inline std::vector<std::string> re_split(const std::string& str, const std::regex& sep)
+
+/**
+ * @brief Split string into vector elements by regex seperator
+ * @todo optomize?
+ * 
+ * @param str String to split
+ * @param sep std::regex seperator to split by
+ * @param maxsplit [optional] Maximum number of elements to produce. No limit if not provided.
+ * @return std::vector\\<std::string> - vector containing split elements of str, fitting constraints of maxsplit
+ */
+inline std::vector<std::string> re_split(const std::string& str, const std::regex& sep, std::optional<size_t> maxsplit = std::nullopt)
 {
-    std::sregex_token_iterator iter(str.begin(), str.end(), sep, -1);
-    std::sregex_token_iterator end;
-    return {iter, end};
+    std::sregex_token_iterator iter {str.begin(), str.end(), sep, -1};
+    std::sregex_token_iterator eos;
+
+    size_t pos = 0;
+    std::vector<std::string> split;
+    std::stringstream back;
+    back << "";
+    for (auto& elem : make_iterator_range(iter, eos)) {
+        if (!maxsplit || pos < *maxsplit) {
+            split.push_back(elem);
+        } else {
+            back << elem.str() << ' ';
+        }
+        pos++;
+    }
+    split.push_back(back.str());
+
+    return split;
 }
 
 

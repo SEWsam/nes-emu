@@ -86,15 +86,6 @@ int main(int argc, char** argv)
     ImGui_ImplSDLRenderer_Init(renderer);
 
 
-    loguru::remove_callback("imguiConsole");
-    ImGui_ImplSDLRenderer_Shutdown();
-    ImGui_ImplSDL2_Shutdown();
-    ImGui::DestroyContext();
-
-    SDL_DestroyRenderer(renderer);
-    SDL_DestroyWindow(window);
-    SDL_Quit();
-    return 0;
     // Main loop
     bool done = false;
     while (!done) {

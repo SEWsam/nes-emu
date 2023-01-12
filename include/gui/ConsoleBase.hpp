@@ -14,18 +14,21 @@
 #include <functional>
 #include <type_traits>
 
+#include <fmt/printf.h>
 #include <boost/lexical_cast.hpp>
 
 struct ImGuiSettingsHandler;
 
-enum class ConsoleLogLevel {
+enum class ConsoleItemType {
     ERROR = -2,
     WARNING = -1,
-    INFO = 0
+    COMMAND = 0
 };
 
 struct ConsoleItem {
     std::string message;
+    uint timestamp;
+    ConsoleItemType type;
     ImVec4 color;
     bool hasColor;
 };
@@ -136,13 +139,13 @@ public:
     void Log(int level, T&& fmt, Args&&... args)
     {
         ConsoleItem consoleItem;
-        ConsoleLogLevel logLevel { level };
+        ConsoleItemType logLevel { level };
         switch (logLevel) {
-        case ConsoleLogLevel::ERROR:
+        case ConsoleItemType::ERROR:
             consoleItem.color = ImVec4(1.0f, 0.4f, 0.4f, 1.0f);
             consoleItem.hasColor = true;
             break;
-        case ConsoleLogLevel::WARNING:
+        case ConsoleItemType::WARNING:
             consoleItem.color = ImVec4(0.97f, 0.85f, 0.49f, 1.0f);
             consoleItem.hasColor = true;
             break;
@@ -160,6 +163,8 @@ public:
     void Draw(const char* title, bool* p_open);
 
 private:
+    std::string consoleName = "Console";
+
     size_t historyIndex;
 
     std::unordered_map<std::string, std::unique_ptr<Command>> commands;
