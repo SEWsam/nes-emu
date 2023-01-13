@@ -179,6 +179,9 @@ private:
 
     std::vector<ConsoleItem> items;
 
+    // Console Internals
+    void RunCommand(const std::string& input);
+
     void InitIniSettings();
     void DefaultSettings();
     void RegisterBuiltins();

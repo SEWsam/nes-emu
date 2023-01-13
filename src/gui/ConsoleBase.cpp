@@ -67,6 +67,15 @@ Console::Console(size_t inputBufSize)
     RegisterBuiltins();
 }
 
+void Console::RunCommand(const std::string& input)
+{
+    auto inputs = re_split(input, std::regex{"\\s"}, 1);
+    auto commandName = inputs[0];
+    auto command = *(commands[commandName]);
+
+    command(inputs[1]);
+}
+
 void Console::Draw(const char* title, bool* p_open)
 {
     ///////////////////////////////////////////////////////////////////////////
@@ -262,7 +271,7 @@ void Console::InputBar()
         // Validate.
         if (!buffer.empty()) {
             // Run command line input.
-            m_ConsoleSystem.RunCommand(buffer);
+            RunCommand(buffer);
 
             // Scroll to bottom after its ran.
             doScrollToBottom = true;
