@@ -6,7 +6,7 @@
 
 struct App {
     // app objects
-    EmuGUI::Console imguiConsole;
+    EmuGUI::Console imguiConsole {};
     NES nes;
 
     // configuration variables
@@ -24,5 +24,5 @@ struct App {
 namespace AppInfo {
 constexpr auto appName = "NES EMU";
 constexpr auto version = "[WIP]";
-constexpr auto copyright = "Copyright (c) 2022 Samuel Wirth";
+constexpr auto copyright = "Copyright (c) 2023 Samuel Wirth";
 }

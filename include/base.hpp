@@ -104,13 +104,17 @@ inline std::vector<std::string> re_split(const std::string& str, const std::rege
     back << "";
     for (auto& elem : make_iterator_range(iter, eos)) {
         if (!maxsplit || pos < *maxsplit) {
-            split.push_back(elem);
+            if (!elem.str().empty()) {
+                split.push_back(elem);
+            }
         } else {
             back << elem.str() << ' ';
         }
         pos++;
     }
-    split.push_back(back.str());
+    if (!back.str().empty()) {
+        split.push_back(back.str());
+    }
 
     return split;
 }

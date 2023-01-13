@@ -11,7 +11,6 @@
 #include <App.hpp>
 #include <gui/Console.hpp>
 #include <gui/ControlPanel.hpp>
-#include <gui/ConsoleBase.hpp>
 
 #include <cstdio>
 #include <iostream>
@@ -32,7 +31,20 @@
 void logToConsole(void* user_data, const loguru::Message& message)
 {
     EmuGUI::Console* console = reinterpret_cast<EmuGUI::Console*>(user_data);
-    console->Log(message.verbosity, "%s%s", message.prefix, message.message);
+    int logType;
+    switch (message.verbosity) {
+    case loguru::Verbosity_WARNING:
+        logType = 2;
+        break;
+    case loguru::Verbosity_ERROR:
+        logType = 3; 
+        break;
+    case loguru::Verbosity_INFO:
+    default:
+        logType = 4;
+        break;
+    }
+    console->Log(logType, "%s%s", message.prefix, message.message);
 }
 
 // Main code
@@ -76,6 +88,12 @@ int main(int argc, char** argv)
     (void)io;
     // io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable Keyboard Controls
     // io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable Gamepad Controls
+
+    app.imguiConsole.LoadConfig();
+    app.imguiConsole.RegisterCommand("add", [&](int a, int b) {
+        int answer = a + b;
+        app.imguiConsole.Log(EmuGUI::ConsoleItemType::LOG, "%i", answer);
+    }, EmuGUI::ConsoleArg<int>("a"), EmuGUI::ConsoleArg<int>("b"));
 
     // Setup Dear ImGui style
     ImGui::StyleColorsDark();
