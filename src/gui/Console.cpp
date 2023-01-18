@@ -75,7 +75,7 @@ void Console::LoadConfig()
 
 void Console::RunCommand(const std::string& input)
 {
-    auto inputs = re_split(input, std::regex{"\\s"}, 1);
+    auto inputs = re_split_by(input, "\\s", 1);
     auto commandName = inputs[0];
     auto arguments = inputs.size() > 1 ? inputs[1] : "";
     Log(ConsoleItemType::COMMAND, "> %s", input);
@@ -83,7 +83,7 @@ void Console::RunCommand(const std::string& input)
     if (commands.contains(commandName)) {
         (*commands[commandName])(arguments);
     } else {
-        LOG_F(ERROR, "Unknown command: '%s'", commandName.c_str());
+        Log(ConsoleItemType::ERROR, "Unknown command: '%s'", commandName.c_str());
     }
 }
 

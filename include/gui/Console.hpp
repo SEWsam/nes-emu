@@ -70,6 +70,9 @@ public:
         } catch (const boost::wrapexcept<boost::bad_lexical_cast>& e) {
             LOG_F(ERROR, "Invalid argument type.");
             return;
+        } catch (const std::invalid_argument& e) {
+            LOG_F(ERROR, "%s", e.what());
+            return;
         } catch(const std::exception& e) {
             LOG_F(ERROR, "%s", e.what());
             throw;
@@ -85,12 +88,20 @@ private:
     std::tuple<Args...> commandArgs;
 
     template <std::size_t... Is>
-    void parse(const std::string& input, const std::index_sequence<Is...>&)
+    void parse(const std::string& input, const std::index_sequence<Is...>&seq)
     {
-        auto strArgs = re_split(input, std::regex{"\\s+"});
+        auto strArgs = re_split(input, "('.*?'|\".*?\"|\\S+)");
+
+        if (strArgs.size() < seq.size()) {
+            throw std::invalid_argument("Too few arguments for command '" + commandName + "'");
+        } else if (strArgs.size() > seq.size()) {
+            throw std::invalid_argument("Too many arguments for command '" + commandName + "'");
+        }
+
         ([&]<typename T>(T& c)
         {
-            auto token = strArgs[Is];
+            auto tokenRaw = strArgs[Is];
+            auto token = re_replace(tokenRaw, "^[\"']|[\"']$", "");
             c.argValue = boost::lexical_cast<typename T::ValueType>(token);
         } 
         (std::get<Is>(commandArgs)), ...);
@@ -113,9 +124,9 @@ public:
 
     void operator()(std::string& input) final
     {
-        auto strArgs = re_split(input, std::regex{"\\s+"});
+        auto strArgs = re_split(input, "('.*?'|\".*?\"|\\S+)");
         if (strArgs.size() > 1) {
-            LOG_F(ERROR, "Too many arguments.");
+            LOG_F(ERROR, "Too many arguments for command '%s'", commandName.c_str());
             return;
         }
 
