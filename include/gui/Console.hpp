@@ -153,6 +153,7 @@ public:
     template <typename T, typename... Args>
     void Log(ConsoleItemType level, T&& fmt, Args&&... args)
     {
+        doScrollToBottom = true;
         ConsoleItem consoleItem;
         consoleItem.type = level;
         std::string msg = fmt::sprintf(std::forward<T>(fmt), std::forward<Args>(args)...);
@@ -244,35 +245,4 @@ private:
 
     static void HelpMaker(const char* desc);
 };
-
-// class ImGuiConsole {
-// public:
-
-// protected:
-//     size_t m_HistoryIndex; //!< Command history index.
-
-//     // Dear ImGui  ////////////////////////////////////////////////////////////
-
-//     // Main
-
-//     std::string m_Buffer; //!< Input buffer.
-//     std::string m_ConsoleName; //!< Console name string buffer.
-//     ImGuiTextFilter m_TextFilter; //!< Logging filer.
-//     bool m_AutoScroll; //!< Auto scroll flag.
-//     bool m_ColoredOutput; //!< Colored output flag.
-//     bool m_ScrollToBottom; //!< Scroll to bottom after is command is ran
-//     bool m_FilterBar; //!< Filter bar flag.
-//     bool m_TimeStamps; //!< Display time stamps flag
-
-//     std::vector<ConsoleItem> Items;
-
-
-//     void InitIniSettings(); //!< Initialize Ini Settings handler
-//     void DefaultSettings(); //!< Restore console default settings
-//     void RegisterBuiltins(); //!< Register built-in console commands
-
-
-
-
-// };
 }
